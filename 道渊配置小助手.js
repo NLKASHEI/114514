@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.6.3';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.3';
+const DAOYUAN_VERSION = '1.6.4';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.4';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const DAOYUAN_CDN_URL = 'https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js';
 const p = window.parent || window;
@@ -655,12 +655,18 @@ p.document.body.insertAdjacentHTML('beforeend', `
           <button type="button" class="bp-switch-birth-btn" data-hard-mode="on" aria-pressed="false" disabled>开启</button>
         </div>
         <div id="bp-hard-mode-status" aria-live="polite" style="font-size:10.5px;color:#9bacc2;margin:0 0 8px;"></div>
-        <label class="bp-mvu-check-row" style="align-items:flex-start;">
-          <input type="checkbox" id="bp-combat-audit-toggle">
-          <span class="bp-mvu-check-box"></span>
-          <span style="flex:1;line-height:1.5;">天道战斗审查<small style="display:block;color:#9bacc2;font-size:10px;">默认开启 · 战斗逻辑 · 可选关闭</small></span>
-        </label>
-        <div id="bp-combat-audit-status" style="font-size:10.5px;color:#8aa0c0;margin:4px 0 8px 22px;line-height:1.5;"></div>
+        <div style="margin:4px 0;font-size:12px;">天道战斗审查</div>
+        <div class="bp-switch-birth-btns" role="group" aria-label="天道战斗审查" id="bp-combat-audit-buttons">
+          <button type="button" class="bp-switch-birth-btn" data-audit="off" aria-pressed="false" disabled>关闭</button>
+          <button type="button" class="bp-switch-birth-btn" data-audit="on" aria-pressed="false" disabled>开启</button>
+        </div>
+        <div id="bp-combat-audit-status" aria-live="polite" style="font-size:10.5px;color:#e7a07a;margin-bottom:8px;" hidden></div>
+        <div style="margin:4px 0;font-size:12px;">合理性审查</div>
+        <div class="bp-switch-birth-btns" role="group" aria-label="合理性审查" id="bp-reason-audit-buttons">
+          <button type="button" class="bp-switch-birth-btn" data-audit="off" aria-pressed="false" disabled>关闭</button>
+          <button type="button" class="bp-switch-birth-btn" data-audit="on" aria-pressed="false" disabled>开启</button>
+        </div>
+        <div id="bp-reason-audit-status" aria-live="polite" style="font-size:10.5px;color:#e7a07a;margin-bottom:8px;" hidden></div>
         <div style="font-size:10.5px;color:#9bacc2;line-height:1.5;margin-bottom:6px;">下面两段不会自动写入预设，请按需展开并手动复制。</div>
         <details class="bp-prompt-card">
           <summary><span>文风与叙事规范</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-writing-style">复制文风</button></summary>
@@ -922,8 +928,11 @@ const modeStatus = p.document.getElementById('bp-mode-status');
 const hardModeButtons = p.document.querySelectorAll('.bp-switch-birth-btn[data-hard-mode]');
 const hardModeStatus = p.document.getElementById('bp-hard-mode-status');
 const hardModeWrites = new Set();
-const combatAuditToggle = p.document.getElementById('bp-combat-audit-toggle');
-const combatAuditStatus = p.document.getElementById('bp-combat-audit-status');
+const auditControls = {
+  combat: '天道战斗审查',
+  reason: '合理性审查',
+};
+const auditWrites = new Set();
 const writingStyleText = p.document.getElementById('bp-writing-style-text');
 const actionOptionsText = p.document.getElementById('bp-action-options-text');
 const copyWritingStyleBtn = p.document.getElementById('bp-copy-writing-style');
@@ -1194,22 +1203,37 @@ function combatAuditStorageKey(wbName) {
   return COMBAT_AUDIT_STORAGE_PREFIX + wbName;
 }
 
-function syncCombatAuditUI(entry) {
-  if (!combatAuditToggle || !combatAuditStatus) return;
-  const exists = !!entry;
-  combatAuditToggle.disabled = !exists;
-  if (!exists) {
-    combatAuditToggle.checked = false;
-    combatAuditStatus.textContent = '当前世界书未找到「天道战斗审查」条目';
-    combatAuditStatus.style.color = '#e7a07a';
-    return;
-  }
-  combatAuditToggle.checked = !!entry.enabled;
-  combatAuditStatus.textContent = entry.enabled ? '已开启：战斗逻辑生效' : '已关闭：战斗逻辑不生效';
-  combatAuditStatus.style.color = entry.enabled ? '#8aa0c0' : '#9bacc2';
+function getAuditButtons(kind) {
+  return p.document.getElementById('bp-' + kind + '-audit-buttons').querySelectorAll('button');
 }
 
-// 首次遇到该世界书时默认开启；之后以玩家在小助手里的选择为准，不反复强开。
+function renderAuditButtons(kind, entry, busy = false) {
+  for (const button of getAuditButtons(kind)) {
+    const active = !!entry && (button.dataset.audit === 'on') === !!entry.enabled;
+    button.disabled = !entry || busy;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  const status = p.document.getElementById('bp-' + kind + '-audit-status');
+  status.hidden = !!entry;
+  status.textContent = entry ? '' : '当前世界书未找到「' + auditControls[kind] + '」条目';
+}
+
+const REASON_AUDIT_ENTRY = '[mvu_plot]合理性审查';
+
+function findReasonAudit(entries) {
+  return entries.find(entry => entry.name === REASON_AUDIT_ENTRY) || null;
+}
+
+async function setReasonAuditEnabled(wbName, enabled) {
+  const entries = await api_replaceWorldbook(wbName, `(entries) => {
+    const entry = entries.find(entry => entry.name === ${JSON.stringify(REASON_AUDIT_ENTRY)});
+    if (!entry) throw new Error('未找到「合理性审查」条目');
+    entry.enabled = ${enabled};
+  }`);
+  return findReasonAudit(entries);
+}
+
 async function ensureCombatAuditDefault(entries, wbName) {
   let entry = bpCombatAuditFind(entries);
   if (!entry) return null;
@@ -1234,8 +1258,7 @@ async function ensureCombatAuditDefault(entries, wbName) {
   return entry;
 }
 
-async function setCombatAuditEnabled(enabled) {
-  const wbName = wbSelect.value;
+async function setCombatAuditEnabled(wbName, enabled) {
   if (!wbName) throw new Error('未选择世界书');
   const freshEntries = await api_replaceWorldbook(wbName,
     `(entries) => { ${bpCombatAuditSelector()} if (!e) throw new Error('未找到「天道战斗审查」条目'); e.enabled = ${!!enabled}; }`
@@ -3658,6 +3681,8 @@ async function refreshStatus() {
   if (!wbName) {
     wbCount.innerHTML = '';
     renderHardMode('missing');
+    renderAuditButtons('combat', null);
+    renderAuditButtons('reason', null);
     statusList.innerHTML = '<span class="status-label" style="font-size:12px;">请先选择世界书</span>';
     return;
   }
@@ -3667,7 +3692,9 @@ async function refreshStatus() {
     let xu = entries.find(e => e.name === ENTRY_XUANTIAN);
     let xj = entries.find(e => e.name === ENTRY_XIANJIE);
     let combatAudit = await ensureCombatAuditDefault(entries, wbName);
-    syncCombatAuditUI(combatAudit);
+    if (helperLifetime.signal.aborted || wbSelect.value !== wbName) return;
+    renderAuditButtons('combat', combatAudit, auditWrites.has(wbName));
+    renderAuditButtons('reason', findReasonAudit(entries), auditWrites.has(wbName));
     await refreshHardMode(entries, wbName);
     if (helperLifetime.signal.aborted || wbSelect.value !== wbName) return;
 
@@ -4186,19 +4213,32 @@ for (const button of hardModeButtons) {
   }, { signal: helperLifetime.signal });
 }
 
-combatAuditToggle.addEventListener('change', async () => {
-  const wanted = combatAuditToggle.checked;
-  combatAuditToggle.disabled = true;
-  try {
-    const entry = await setCombatAuditEnabled(wanted);
-    syncCombatAuditUI(entry);
-    showToast(wanted ? '已开启「天道战斗审查」' : '已关闭「天道战斗审查」');
-  } catch (e) {
-    combatAuditToggle.checked = !wanted;
-    combatAuditToggle.disabled = false;
-    showToast('战斗审查切换失败: ' + e.message);
+for (const [kind, label] of Object.entries(auditControls)) {
+  for (const button of getAuditButtons(kind)) {
+    button.addEventListener('click', async () => {
+      const wbName = wbSelect.value;
+      if (!wbName || auditWrites.has(wbName) || button.getAttribute('aria-pressed') === 'true') return;
+      const enabled = button.dataset.audit === 'on';
+      const setEnabled = kind === 'combat' ? setCombatAuditEnabled : setReasonAuditEnabled;
+      auditWrites.add(wbName);
+      for (const control of getAuditButtons(kind)) control.disabled = true;
+      try {
+        const entry = await setEnabled(wbName, enabled);
+        if (!helperLifetime.signal.aborted && wbSelect.value === wbName) {
+          renderAuditButtons(kind, entry);
+          showToast((enabled ? '已开启' : '已关闭') + '「' + label + '」');
+        }
+      } catch (error) {
+        if (!helperLifetime.signal.aborted && wbSelect.value === wbName) {
+          showToast(label + '切换失败: ' + error.message);
+        }
+      } finally {
+        auditWrites.delete(wbName);
+        if (!helperLifetime.signal.aborted && wbSelect.value === wbName) await refreshStatus();
+      }
+    }, { signal: helperLifetime.signal });
   }
-});
+}
 
 for (const btn of birthBtns) {
   btn.addEventListener('click', () => doSwitch(btn.dataset.birthplace));
