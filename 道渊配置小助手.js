@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.6.2';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.2';
+const DAOYUAN_VERSION = '1.6.3';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.3';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const DAOYUAN_CDN_URL = 'https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js';
 const p = window.parent || window;
@@ -649,6 +649,12 @@ p.document.body.insertAdjacentHTML('beforeend', `
       </div>
       <div class="bp-switch-section" id="bp-daoyuan-rules-section">
         <div class="bp-switch-section-title">道渊剧情规则</div>
+        <div style="margin:4px 0;font-size:12px;">困难模式加强</div>
+        <div class="bp-switch-birth-btns" role="group" aria-label="困难模式加强">
+          <button type="button" class="bp-switch-birth-btn active" data-hard-mode="off" aria-pressed="true" disabled>关闭</button>
+          <button type="button" class="bp-switch-birth-btn" data-hard-mode="on" aria-pressed="false" disabled>开启</button>
+        </div>
+        <div id="bp-hard-mode-status" aria-live="polite" style="font-size:10.5px;color:#9bacc2;margin:0 0 8px;"></div>
         <label class="bp-mvu-check-row" style="align-items:flex-start;">
           <input type="checkbox" id="bp-combat-audit-toggle">
           <span class="bp-mvu-check-box"></span>
@@ -913,6 +919,9 @@ const birthBtns = p.document.querySelectorAll('.bp-switch-birth-btn[data-birthpl
 const modeBtns = p.document.querySelectorAll('.bp-switch-birth-btn[data-mode]');
 const statusList = p.document.getElementById('bp-status-list');
 const modeStatus = p.document.getElementById('bp-mode-status');
+const hardModeButtons = p.document.querySelectorAll('.bp-switch-birth-btn[data-hard-mode]');
+const hardModeStatus = p.document.getElementById('bp-hard-mode-status');
+const hardModeWrites = new Set();
 const combatAuditToggle = p.document.getElementById('bp-combat-audit-toggle');
 const combatAuditStatus = p.document.getElementById('bp-combat-audit-status');
 const writingStyleText = p.document.getElementById('bp-writing-style-text');
@@ -1115,7 +1124,7 @@ const ACTION_OPTIONS_PROMPT = String.raw`【剧情选项生成规则】
 </selection>`;
 
 const PREFERRED_WORLDBOOK_NAME = '《道渊》v5.4';
-const MIN_WORLD_BOOK_ENTRIES = 351;
+const MIN_WORLD_BOOK_ENTRIES = 369;
 
 
 function bpSafeStorageGet(key) {
@@ -3591,11 +3600,64 @@ async function refreshWorldbookList() {
   }
 }
 
+const HARD_MODE_NORMAL_ENTRY = '困难模式';
+const HARD_MODE_ENHANCED_ENTRY = '困难模式加强版';
+
+function getHardModeState(entries) {
+  const normal = entries.find(entry => entry.name === HARD_MODE_NORMAL_ENTRY);
+  const enhanced = entries.find(entry => entry.name === HARD_MODE_ENHANCED_ENTRY);
+  if (!normal || !enhanced) return 'missing';
+  if (!!normal.enabled === !!enhanced.enabled) return 'mixed';
+  return enhanced.enabled ? 'on' : 'off';
+}
+
+function renderHardMode(state, busy = false) {
+  for (const button of hardModeButtons) {
+    const active = button.dataset.hardMode === (state === 'on' ? 'on' : 'off');
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.disabled = busy || state === 'missing';
+  }
+  hardModeStatus.textContent = state === 'missing' ? '当前世界书缺少困难模式或困难模式加强版条目'
+    : state === 'mixed' ? '条目状态不一致，可选择关闭或开启'
+    : '';
+}
+
+async function setHardMode(wbName, enabled, onlyIfMixed = false) {
+  const modifier = `(entries) => {
+    const normal = entries.find(entry => entry.name === ${JSON.stringify(HARD_MODE_NORMAL_ENTRY)});
+    const enhanced = entries.find(entry => entry.name === ${JSON.stringify(HARD_MODE_ENHANCED_ENTRY)});
+    if (!normal || !enhanced) throw new Error('当前世界书缺少困难模式条目');
+    if (${onlyIfMixed} && !!normal.enabled !== !!enhanced.enabled) return;
+    normal.enabled = ${!enabled};
+    enhanced.enabled = ${enabled};
+  }`;
+  return getHardModeState(await api_replaceWorldbook(wbName, modifier));
+}
+
+async function refreshHardMode(entries, wbName) {
+  let state = getHardModeState(entries);
+  if (state === 'mixed' && !isCreationActive() && !hardModeWrites.has(wbName)) {
+    hardModeWrites.add(wbName);
+    try {
+      state = await setHardMode(wbName, false, true);
+    } catch (error) {
+      console.warn('[道渊小助手] 困难模式初始化失败', error);
+    } finally {
+      hardModeWrites.delete(wbName);
+    }
+  }
+  if (!helperLifetime.signal.aborted && wbSelect.value === wbName) {
+    renderHardMode(state, hardModeWrites.has(wbName));
+  }
+}
+
 // --- 刷新条目状态（在父页面上下文执行）---
 async function refreshStatus() {
   const wbName = wbSelect.value;
   if (!wbName) {
     wbCount.innerHTML = '';
+    renderHardMode('missing');
     statusList.innerHTML = '<span class="status-label" style="font-size:12px;">请先选择世界书</span>';
     return;
   }
@@ -3606,6 +3668,8 @@ async function refreshStatus() {
     let xj = entries.find(e => e.name === ENTRY_XIANJIE);
     let combatAudit = await ensureCombatAuditDefault(entries, wbName);
     syncCombatAuditUI(combatAudit);
+    await refreshHardMode(entries, wbName);
+    if (helperLifetime.signal.aborted || wbSelect.value !== wbName) return;
 
     // 条目数检测：低于最低条目数才提示。DB条目不计入剧情条目。
     const countEntries = entries.filter(e => !e.name.includes('DB'));
@@ -4097,6 +4161,30 @@ copyActionOptionsBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   copyPromptText(ACTION_OPTIONS_PROMPT, copyActionOptionsBtn, '已复制选项规则');
 });
+
+for (const button of hardModeButtons) {
+  button.addEventListener('click', async () => {
+    const wbName = wbSelect.value;
+    if (!wbName || hardModeWrites.has(wbName) || button.getAttribute('aria-pressed') === 'true' && !hardModeStatus.textContent) return;
+    const enabled = button.dataset.hardMode === 'on';
+    hardModeWrites.add(wbName);
+    for (const control of hardModeButtons) control.disabled = true;
+    try {
+      const state = await setHardMode(wbName, enabled);
+      if (!helperLifetime.signal.aborted && wbSelect.value === wbName) {
+        renderHardMode(state);
+        showToast(enabled ? '已开启「困难模式加强」' : '已关闭「困难模式加强」');
+      }
+    } catch (error) {
+      if (!helperLifetime.signal.aborted && wbSelect.value === wbName) {
+        for (const control of hardModeButtons) control.disabled = false;
+        showToast('困难模式切换失败: ' + error.message);
+      }
+    } finally {
+      hardModeWrites.delete(wbName);
+    }
+  }, { signal: helperLifetime.signal });
+}
 
 combatAuditToggle.addEventListener('change', async () => {
   const wanted = combatAuditToggle.checked;
