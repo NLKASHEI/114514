@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.6.6';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.6';
+const DAOYUAN_VERSION = '1.6.7';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.7';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const DAOYUAN_CDN_URL = 'https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js';
 const p = window.parent || window;
@@ -667,7 +667,7 @@ p.document.body.insertAdjacentHTML('beforeend', `
           <button type="button" class="bp-switch-birth-btn" data-audit="on" aria-pressed="false" disabled>开启</button>
         </div>
         <div id="bp-reason-audit-status" aria-live="polite" style="font-size:10.5px;color:#e7a07a;margin-bottom:8px;" hidden></div>
-        <div style="font-size:10.5px;color:#9bacc2;line-height:1.5;margin-bottom:6px;">下面两段不会自动写入预设，请按需展开并手动复制。</div>
+        <div style="font-size:10.5px;color:#9bacc2;line-height:1.5;margin-bottom:6px;">下方内容请按需复制到对应位置。</div>
         <details class="bp-prompt-card">
           <summary><span>文风与叙事规范</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-writing-style">复制文风</button></summary>
           <textarea id="bp-writing-style-text" readonly rows="7" spellcheck="false"></textarea>
@@ -677,6 +677,11 @@ p.document.body.insertAdjacentHTML('beforeend', `
           <summary><span>行动选项</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-action-options">复制选项规则</button></summary>
           <textarea id="bp-action-options-text" readonly rows="7" spellcheck="false"></textarea>
           <div class="bp-prompt-hint">请手动放入预设内「行动选项」中</div>
+        </details>
+        <details class="bp-prompt-card">
+          <summary><span>瑟瑟加强</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-adult-style">复制</button></summary>
+          <textarea id="bp-adult-style-text" readonly rows="7" spellcheck="false"></textarea>
+          <div class="bp-prompt-hint">请复制到卡面的角色描述中</div>
         </details>
       </div>
       <div class="bp-switch-section">
@@ -937,6 +942,8 @@ const writingStyleText = p.document.getElementById('bp-writing-style-text');
 const actionOptionsText = p.document.getElementById('bp-action-options-text');
 const copyWritingStyleBtn = p.document.getElementById('bp-copy-writing-style');
 const copyActionOptionsBtn = p.document.getElementById('bp-copy-action-options');
+const adultStyleText = p.document.getElementById('bp-adult-style-text');
+const copyAdultStyleBtn = p.document.getElementById('bp-copy-adult-style');
 const refreshBtn = p.document.getElementById('bp-switch-refresh');
 const configStatus = p.document.getElementById('bp-config-status');
 const backendCode = p.document.getElementById('bp-backend-code');
@@ -4178,6 +4185,13 @@ p.document.getElementById('bp-switch-reload').addEventListener('click', async (e
 // 初始化两段可复制提示词。只填入本地文本框，绝不自动改动预设。
 writingStyleText.value = WRITING_STYLE_PROMPT;
 actionOptionsText.value = ACTION_OPTIONS_PROMPT;
+const ADULT_STYLE_PROMPT = "必须使用下流露骨的词汇刻画性器官和其他身体部位，包括但不限于“奶子,乳房，奶头,乳头,小穴,阴道,尻穴,逼,逼穴,阴蒂,阴唇,屁眼,肛门,菊花，肉棒，鸡巴，精液”等。\n禁止性器官使用以下词汇：\n花心 / 肉刃 / 花径 / 花穴 等美化词汇";
+adultStyleText.value = ADULT_STYLE_PROMPT;
+copyAdultStyleBtn.addEventListener('click', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  copyPromptText(ADULT_STYLE_PROMPT, copyAdultStyleBtn, '已复制');
+});
 copyWritingStyleBtn.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
