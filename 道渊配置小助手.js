@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.6.7';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.7';
+const DAOYUAN_VERSION = '1.6.8';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.8';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const DAOYUAN_CDN_URL = 'https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js';
 const p = window.parent || window;
@@ -1140,7 +1140,7 @@ const ACTION_OPTIONS_PROMPT = String.raw`【剧情选项生成规则】
 </selection>`;
 
 const PREFERRED_WORLDBOOK_NAME = '《道渊》v5.4';
-const MIN_WORLD_BOOK_ENTRIES = 369;
+const MIN_WORLD_BOOK_ENTRIES = 371;
 
 
 function bpSafeStorageGet(key) {
