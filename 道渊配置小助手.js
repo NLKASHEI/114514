@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.6.8';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.8';
+const DAOYUAN_VERSION = '1.6.9';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.6.9';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const DAOYUAN_CDN_URL = 'https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js';
 const p = window.parent || window;
@@ -1076,7 +1076,9 @@ const REGEX_XML_STATUSBAR = 'XML状态栏';
 const REGEX_MVU_STATUSBAR = 'MVU状态栏';
 const REGEX_LAST_THREE = '仅输出最后三条状态栏';
 const SCRIPT_NAMES_TOGGLE = ['ZOD', 'MVU'];
-const MVU_AUX_ENTRIES = ['[mvu_update]', '[mvu_update]变量输出格式', '变量列表'];
+const MVU_UPDATE_RULE = '[mvu_update]变量更新规则';
+const MVU_UPDATE_LEGACY = '[mvu_update]';
+const MVU_AUX_ENTRIES = ['[mvu_update]变量输出格式', '变量列表'];
 const ENTRY_COMBAT_AUDIT = '[mvu_plot]天道战斗审查';
 const COMBAT_AUDIT_STORAGE_PREFIX = 'bp-tian-dao-combat-audit:';
 
@@ -3892,8 +3894,15 @@ async function doSwitchMode(mode) {
     const wbMod = `(entries) => {` +
       `  var e = entries.find(function(x) { return x.name === ${JSON.stringify(ENTRY_STATUSBAR)}; });` +
       `  if (e) { e.enabled = ${isXML}; }` +
+      `  var rule = ${JSON.stringify(MVU_UPDATE_RULE)};` +
+      `  var legacy = ${JSON.stringify(MVU_UPDATE_LEGACY)};` +
+      `  var hasRule = entries.some(x => x.name === rule);` +
       `  var mvuEntries = ${JSON.stringify(MVU_AUX_ENTRIES)};` +
-      `  entries.forEach(function(x) { if (mvuEntries.includes(x.name)) { x.enabled = ${!isXML}; } });` +
+      `  mvuEntries.push(rule);` +
+      `  entries.forEach(x => {` +
+      `    if (x.name === legacy) x.enabled = ${!isXML} && !hasRule;` +
+      `    else if (mvuEntries.includes(x.name)) x.enabled = ${!isXML};` +
+      `  });` +
       `}`;
     await api_replaceWorldbook(wbName, wbMod);
   } catch (e) {
@@ -3952,6 +3961,9 @@ function readModeStatus(wbName) {
       Promise.resolve().then(() => TavernHelper.getTavernRegexes({ type: "character" })),
       Promise.resolve().then(() => TavernHelper.getScriptTrees({ type: "character" })),
     ]);
+    if (entries.status === "fulfilled") {
+      entries.value = entries.value.filter(item => ![item.name, item.comment, item.title].some(value => /TavernDB/i.test(String(value || ""))));
+    }
     const pick = (result, names, key) => result.status === "fulfilled"
       ? names.map(name => result.value.find(item => item[key] === name)?.enabled ?? null)
       : names.map(() => null);
@@ -3968,7 +3980,7 @@ function readModeStatus(wbName) {
     }
     if (trees.status === "fulfilled") visit(trees.value);
     return {
-      entries: pick(entries, ${JSON.stringify([ENTRY_STATUSBAR, ...MVU_AUX_ENTRIES, "[mvu_update]变量输出格式强调"])}, "name"),
+      entries: pick(entries, ${JSON.stringify([ENTRY_STATUSBAR, MVU_UPDATE_RULE, MVU_UPDATE_LEGACY, ...MVU_AUX_ENTRIES, "[mvu_update]变量输出格式强调"])}, "name"),
       regexes: pick(regexes, ${JSON.stringify([REGEX_XML_STATUSBAR, REGEX_MVU_STATUSBAR, REGEX_LAST_THREE])}, "script_name"),
       scripts,
     };
@@ -4011,11 +4023,12 @@ async function refreshModeStatus(afterWrite = false) {
 }
 
 function renderModeStatus(snapshot) {
-  const [wbSb, wbMvuUpdate, wbMvuOutFmt, wbVarList, wbMvuOutEm] = snapshot.entries;
+  const [wbSb, rule, legacy, wbMvuOutFmt, wbVarList, wbMvuOutEm] = snapshot.entries;
+  const wbMvuUpdate = rule ?? legacy;
   const [reXml, reMvu, reLast3] = snapshot.regexes;
   const [scZod, scMvu] = snapshot.scripts;
   _mvuOutputFormatEnabled = !!wbMvuOutEm;
-  const wrong = getSelectedMode() === 'mvu' ? [wbSb, reXml, reLast3] : [wbMvuUpdate, wbMvuOutFmt, wbVarList, reMvu];
+  const wrong = getSelectedMode() === 'mvu' ? [wbSb, reXml, reLast3] : [rule || legacy, wbMvuOutFmt, wbVarList, reMvu];
   _statebarWrongItems = wrong.filter(Boolean).length;
 
   // MVU相关条目
@@ -4023,7 +4036,7 @@ function renderModeStatus(snapshot) {
     { label: 'MVU正则',              cur: reMvu },
     { label: 'ZOD脚本',              cur: scZod },
     { label: 'MVU脚本',              cur: scMvu },
-    { label: '[mvu_update]',         cur: wbMvuUpdate },
+    { label: '变量更新规则',          cur: wbMvuUpdate },
     { label: '[mvu_update]输出格式', cur: wbMvuOutFmt },
     { label: '变量列表',             cur: wbVarList },
   ];
