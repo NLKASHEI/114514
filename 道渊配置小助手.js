@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.7.0';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.0';
+const DAOYUAN_VERSION = '1.7.1';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.1';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const p = window.parent || window;
 const ROOT = (() => { try { if (window.top && window.top.document) return window.top; } catch(e) {} return window; })();
@@ -638,6 +638,35 @@ MVU_CSS.textContent += `
   #bp-switch-panel .bp-switch-birth-btn.active { color:#D4AF37 !important; }
   #bp-switch-panel .bp-mvu-hint, #bp-switch-panel .bp-prompt-hint { color:#9bacc2; }
   #bp-switch-panel .bp-config-status { animation:none; }
+  #bp-switch-panel.dy-updating { z-index:1000003 !important; }
+  #bp-switch-panel .bp-header-actions button { white-space:nowrap; }
+  #dy-update-mask[hidden] { display:none!important; }
+  #dy-update-mask { position:absolute; inset:0; z-index:10; display:grid; place-items:center; background:rgba(1,5,11,.65); backdrop-filter:blur(1.6px); }
+  #dy-update-dialog { box-sizing:border-box; width:calc(100% - 32px); max-height:calc(100% - 24px); overflow:auto; overscroll-behavior:contain; padding:0 16px 16px; border-radius:12px; border:1px solid #38445a; box-shadow:0 12px 32px #010309c0; background:linear-gradient(150deg,#151d2b,#0c121c 64%); color:#acbdd4; font:12px/1.5 "Microsoft YaHei",sans-serif; text-shadow:none; outline:none; }
+  #dy-update-dialog svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  #dy-update-dialog span { display:flex; align-items:center; gap:6px; }
+  .dy-update-caption,.dy-update-row { display:flex; justify-content:space-between; align-items:center; min-height:31px; }
+  .dy-update-caption { padding:9px 0; margin-bottom:8px; border-bottom:1px solid #283142; color:#dfbd68; font-size:14px; font-weight:600; }
+  #dy-update-close { padding:0; width:28px; height:28px; background:transparent; border:0; font-size:19px; color:#acbdd4; cursor:pointer; margin-right:-6px; }
+  .dy-update-row b { color:#d5e2f0; font-size:13px; }
+  #dy-update-dialog .dy-update-auto { position:relative; margin:6px 0 12px; padding-top:8px; border-top:1px solid #283142; cursor:pointer; }
+  #dy-update-dialog .dy-update-auto span { display:block; }
+  #dy-update-hint { display:block; color:#859bb8; font-size:11px; }
+  #dy-update-dialog #dy-auto-update { position:absolute; opacity:0; right:0; width:40px; height:28px; margin:0; cursor:pointer; }
+  .dy-update-auto i { width:28px; height:16px; border-radius:12px; background:#354359; pointer-events:none; }
+  .dy-update-auto i:after { content:''; display:block; margin:2px; width:12px; height:12px; border-radius:50%; background:#cdd9e8; }
+  #dy-auto-update:checked + i { background:#dbb85a; }
+  #dy-auto-update:checked + i:after { transform:translateX(12px); background:#201b12; }
+  #dy-auto-update:focus-visible + i { outline:2px solid #e5cc7a; outline-offset:3px; }
+  #dy-check-update { width:100%; min-height:34px; border-radius:6px; border:1px solid #2b415c; background:#152238; color:#d3e0f5; cursor:pointer; font:inherit; }
+  #dy-check-update:disabled { opacity:.7; cursor:wait; }
+  #dy-update-dialog[data-result="latest"] #dy-check-update { color:#87cdb5; border-color:#1a3d36; background:#0c201f; }
+  #dy-update-dialog[data-result="latest"] #dy-update-remote { color:#87cdb5; }
+  #dy-update-dialog[data-result="new"] #dy-check-update { color:#f2d483; border-color:#674f22; background:#2b2415; }
+  #dy-update-dialog[data-result="new"] #dy-update-remote { color:#f2d483; }
+  #dy-update-status:not(:empty) { margin-top:7px; text-align:center; font-size:11px; }
+  @media (max-width:330px) { #bp-switch-panel .bp-switch-header-title { font-size:14px; letter-spacing:0; } }
+
   #bp-switch-panel .status-dot { box-shadow:none; }
 `;
 
@@ -649,19 +678,12 @@ p.document.body.insertAdjacentHTML('beforeend', `
     <div class="bp-switch-header" id="bp-switch-drag">
       <span class="bp-switch-header-title">道渊配置小助手</span>
       <div class="bp-header-actions">
+      <button type="button" class="bp-switch-btn xs" id="dy-update-trigger" aria-haspopup="dialog" aria-controls="dy-update-dialog">更新</button>
       <button class="bp-switch-btn xs" id="bp-switch-refresh" title="刷新">刷新</button>
       <button class="bp-switch-btn xs bp-switch-close" id="bp-switch-close" title="关闭">&times;</button>
       </div>
     </div>
     <div class="bp-switch-body">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:11px;color:#aebed2">
-        <span>v${DAOYUAN_VERSION} · ${release.branch}</span>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer" title="每 10 分钟检查一次，空闲且面板关闭时更新">
-          <input type="checkbox" id="dy-auto-update" disabled style="margin:0;width:13px;height:13px;accent-color:#D4AF37">自动更新
-        </label>
-        <button type="button" class="bp-switch-btn xs" id="dy-check-update" data-release="${DAOYUAN_RELEASE_MARKER}" disabled>检查更新</button>
-      </div>
-      <div id="dy-update-status" role="status" style="font-size:11px;line-height:1.5;margin:4px 0 8px;color:#9bacc2"></div>
       <div class="bp-config-status" id="bp-config-status">配置运行正常</div>
       <div id="bp-backend-code" style="text-align:center;margin-bottom:10px;font-size:10px;color:#6a5a42;line-height:1.6;word-break:break-all;"></div>
       <div class="bp-switch-section">
@@ -930,6 +952,23 @@ p.document.body.insertAdjacentHTML('beforeend', `
         <div style="font-size:12px;color:#3a5a7a;">v${DAOYUAN_VERSION}</div>
       </div>
     </div>
+    <div id="dy-update-mask" hidden>
+      <div id="dy-update-dialog" role="dialog" aria-labelledby="dy-update-title" aria-modal="true" tabindex="-1">
+        <div class="dy-update-caption">
+          <span id="dy-update-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>版本更新</span>
+          <button type="button" id="dy-update-close" aria-label="关闭更新设置">×</button>
+        </div>
+        <div class="dy-update-row">当前版本<b>v${DAOYUAN_VERSION}</b></div>
+        <div class="dy-update-row">更新来源<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 7.5v9M18 7.5c0 6-12 3-12 9"/></svg>GitHub · ${release.branch}</span></div>
+        <div class="dy-update-row">最新版本<span id="dy-update-remote" aria-live="polite">尚未检查</span></div>
+        <label class="dy-update-row dy-update-auto"><span>自动更新<small id="dy-update-hint"></small></span>
+          <input type="checkbox" id="dy-auto-update" role="switch" aria-label="自动更新" disabled><i aria-hidden="true"></i>
+        </label>
+        <button type="button" id="dy-check-update" data-release="${DAOYUAN_RELEASE_MARKER}" disabled>检查更新</button>
+        <div id="dy-update-status" role="status"></div>
+      </div>
+    </div>
+
     <div class="bp-scroll-hint" id="bp-scroll-hint"><span class="bp-scroll-arrow">▼</span></div>
   </div>
 `);
@@ -1187,8 +1226,42 @@ const ACTION_OPTIONS_PROMPT = String.raw`【剧情选项生成规则】
 
 </selection>`;
 
-const PREFERRED_WORLDBOOK_NAME = '《道渊》v5.4';
-const MIN_WORLD_BOOK_ENTRIES = 371;
+// 条目数是兼容基线，5.5 与 5.6 只能通过书名进一步区分。
+const WORLD_BOOK_BASELINES = { '5.5': 369, '5.6': 369, '5.7': 371 };
+const CURRENT_WORLD_BOOK = '5.7';
+function worldbookVersion(name) {
+  return String(name).match(/(?:^|[^\d.])v?\s*(5\.\d+)(?!\d)/i)?.[1] || '';
+}
+function renderWorldbookCount(name, entries) {
+  const count = entries.filter(e => !String(e.name || '').includes('DB')).length;
+  const version = worldbookVersion(name);
+  const current = WORLD_BOOK_BASELINES[CURRENT_WORLD_BOOK];
+  const expected = WORLD_BOOK_BASELINES[version];
+  const matches = Object.keys(WORLD_BOOK_BASELINES).filter(v => WORLD_BOOK_BASELINES[v] === count);
+  const label = version ? 'v' + version : matches.map(v => 'v' + v).join(' / ');
+  const prefix = (label ? (version ? '' : '条目数符合 ') + label + ' · ' : '') + count + ' 条';
+  const legacyCount = !version && matches.length > 0 && count < current;
+  const old = expected ? expected < current : legacyCount;
+  const minimum = expected || (legacyCount ? count : current);
+  let message = prefix;
+  let color = '#85c7aa';
+  if (count < minimum) {
+    color = '#e88878';
+    message += ' · 少于 ' + minimum + ' 条，请核对并更新世界书';
+  } else if (old) {
+    color = '#dfbd68';
+    message += ' · 旧版兼容，请及时更新至 v' + CURRENT_WORLD_BOOK;
+  } else if (version === CURRENT_WORLD_BOOK || (!version && count === current)) {
+    message += ' · 条目达标';
+  } else {
+    color = '#9bacc2';
+    message += ' · 满足 v' + CURRENT_WORLD_BOOK + ' 条目数要求';
+  }
+  wbCount.style.color = color;
+  wbCount.textContent = message;
+}
+
+
 
 
 function bpSafeStorageGet(key) {
@@ -3425,6 +3498,7 @@ bubble.addEventListener('click', (e) => {
       const pw = p.innerWidth || window.innerWidth;
       const ph = p.innerHeight || window.innerHeight;
       const rect = bubble.getBoundingClientRect();
+      if (!panel.querySelector('#dy-update-mask').hidden) panel.querySelector('#dy-update-close').click();
       panel.style.display = 'flex';
       const panelW = panel.offsetWidth;
       const panelH = panel.offsetHeight;
@@ -3661,11 +3735,10 @@ async function refreshWorldbookList() {
 
     wbSelect.innerHTML = '';
     const maxLen = 22;
-    const selectedWbName = release.view?.worldbook && names.includes(release.view.worldbook)
-      ? release.view.worldbook
-      : names.includes(PREFERRED_WORLDBOOK_NAME)
-      ? PREFERRED_WORLDBOOK_NAME
-      : (charWb.primary && names.includes(charWb.primary) ? charWb.primary : names[0]);
+    const primary = charWb?.primary;
+    const selectedWbName = [release.view?.worldbook, /道渊/.test(primary) ? primary : null,
+      '《道渊》v' + CURRENT_WORLD_BOOK, names.find(n => /道渊/.test(n)), primary, names[0]]
+      .find(n => n && names.includes(n));
     for (const name of names) {
       const opt = p.document.createElement('option');
       opt.value = name;
@@ -3761,15 +3834,7 @@ async function refreshStatus() {
     await refreshHardMode(entries, wbName);
     if (helperLifetime.signal.aborted || wbSelect.value !== wbName) return;
 
-    // 条目数检测：低于最低条目数才提示。DB条目不计入剧情条目。
-    const countEntries = entries.filter(e => !e.name.includes('DB'));
-    let countColor, countHint;
-    if (countEntries.length >= MIN_WORLD_BOOK_ENTRIES) {
-      countColor = '#5B8C5A'; countHint = '';
-    } else {
-      countColor = '#e74c3c'; countHint = ' — 条目不足，请更新世界书';
-    }
-    wbCount.innerHTML = '最低条目数' + MIN_WORLD_BOOK_ENTRIES + '，检测到 <b style="color:' + countColor + '">' + countEntries.length + '条</b>' + countHint;
+    renderWorldbookCount(wbName, entries);
 
     // 双向同步：以 MVU 后端 stat_data.主角.所在界 为权威来源
     // 小助手切换/剧情推进/创建页开局写入 MVU 后，这里读取界域并让世界书条目 +
@@ -4140,6 +4205,46 @@ function setupUpdates() {
   const prefs = { ...dyContext().extensionSettings?.daoyuanHelper?.updates?.[branch] };
   button.disabled = false;
   auto.checked = prefs.auto !== false;
+  const trigger = panel.querySelector('#dy-update-trigger');
+  const mask = panel.querySelector('#dy-update-mask');
+  const dialog = panel.querySelector('#dy-update-dialog');
+  const close = panel.querySelector('#dy-update-close');
+  const remote = panel.querySelector('#dy-update-remote');
+  const hint = panel.querySelector('#dy-update-hint');
+  const header = panel.querySelector('.bp-switch-header');
+  const body = panel.querySelector('.bp-switch-body');
+  function showDialog(open) {
+    mask.hidden = !open;
+    panel.classList.toggle('dy-updating', open);
+    header.inert = body.inert = open;
+    (open ? dialog : trigger).focus({ preventScroll:true });
+  }
+  trigger.onclick = () => showDialog(true);
+  close.onclick = () => showDialog(false);
+  mask.onclick = event => { if (event.target === mask) showDialog(false); };
+  dialog.onkeydown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      showDialog(false);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      const controls = [close, auto, button].filter(el => !el.disabled);
+      const index = controls.indexOf(event.target);
+      controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+    }
+  };
+  function syncHint() {
+    hint.textContent = auto.checked ? '每 10 分钟检查' : '仅手动检查';
+  }
+  function showRemote(text, state = '') {
+    remote.textContent = text;
+    dialog.dataset.result = state;
+  }
+  syncHint();
+  if (release.view?.updateOpen && panel.style.display !== 'none') showDialog(true);
+
+
   function tell(message, bad = false) {
     status.textContent = message;
     status.style.color = bad ? '#f2ad87' : '#9bacc2';
@@ -4186,7 +4291,7 @@ function setupUpdates() {
     job?.abort();
     job = null;
     button.disabled = false;
-    button.textContent = candidate ? '更新至 v' + candidate.version : '检查更新';
+    button.textContent = candidate ? '更新至 v' + candidate.version : dialog.dataset.result === 'latest' ? '重新检查' : '检查更新';
   }
   function cancel() {
     candidate = null;
@@ -4250,7 +4355,7 @@ function setupUpdates() {
       }, 1200);
       return;
     }
-    const view = { worldbook:wbSelect.value, display:bubble.style.display, panel:panel.style.display, left:panel.style.left, top:panel.style.top };
+    const view = { updateOpen:!mask.hidden, worldbook:wbSelect.value, display:bubble.style.display, panel:panel.style.display, left:panel.style.left, top:panel.style.top };
     const options = { branch, owner, view };
     dispose();
     try {
@@ -4272,6 +4377,7 @@ function setupUpdates() {
     next = Date.now() + period;
     button.disabled = true;
     button.textContent = '检查中…';
+    if (!candidate) showRemote('正在获取…');
     let waiting = false;
     try {
       let item = manual ? candidate : null;
@@ -4288,7 +4394,8 @@ function setupUpdates() {
             throw Error('GitHub 提交无效');
           }
           if (sha === prefs.sha && prefs.version === DAOYUAN_VERSION) {
-            tell('已是最新版本。'); return;
+            showRemote('v' + DAOYUAN_VERSION + ' · 已是最新', 'latest');
+            tell(''); return;
           }
         }
         if (!validSha(sha)) throw Error('无效提交');
@@ -4297,14 +4404,17 @@ function setupUpdates() {
         if (!live()) return;
         if (restore && prefs.version !== item.version) throw Error('版本不符');
         const diff = compare(item.version);
+        if (diff > 0) showRemote('v' + item.version + ' · 可更新', 'new');
+        else if (!diff) showRemote('v' + item.version + ' · 已是最新', 'latest');
+        else showRemote('v' + item.version);
         if (diff <= 0) {
-          tell(diff ? '当前版本较新，继续使用。' : '已是最新版本。');
+          tell(diff ? '当前版本较新，继续使用。' : '');
           if (!diff) { prefs.sha = sha; prefs.version = DAOYUAN_VERSION; save(); }
           return;
         }
         if (manual) {
           candidate = item;
-          tell('发现 v' + item.version + '，点击更新。');
+          tell('');
           return;
         }
       }
@@ -4316,6 +4426,7 @@ function setupUpdates() {
       await apply(task, mod, item, manual);
     } catch (e) {
       waiting = false;
+      if (live()) showRemote('获取失败');
       if (live()) tell(/HTTP (403|429)/.test(e.message) ? 'GitHub 拒绝访问或限流，请稍后重试。' :
         '更新失败，继续使用当前版本。' + (e.name === 'AbortError' ? '连接超时。' : ''), true);
       if (restore) next = Date.now() + 30000;
@@ -4326,7 +4437,9 @@ function setupUpdates() {
   button.onclick = () => check(true);
   auto.onchange = () => {
     cancel();
-    tell(auto.checked ? '每 10 分钟自动检查。' : '仅手动检查。');
+    syncHint();
+    showRemote('尚未检查');
+    tell('');
     save();
     if (auto.checked) void check(false);
   };
@@ -4335,6 +4448,7 @@ function setupUpdates() {
     prefs.sha = undefined; prefs.version = undefined; save();
   } else if (release.sha) {
     prefs.sha = release.sha; prefs.version = DAOYUAN_VERSION;
+    showRemote('v' + DAOYUAN_VERSION);
     tell('已更新至 v' + DAOYUAN_VERSION + '。');
     save();
   } else if (validSha(prefs.sha) && validVersion(prefs.version) && compare(prefs.version) > 0) {
