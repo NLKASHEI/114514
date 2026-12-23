@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.7.1';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.1';
+const DAOYUAN_VERSION = '1.7.2';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.2';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const p = window.parent || window;
 const ROOT = (() => { try { if (window.top && window.top.document) return window.top; } catch(e) {} return window; })();
@@ -3006,7 +3006,6 @@ async function applyOptimalMvuConfig() {
     if (em.破限方案 === '使用其他预设') {
       em.其他预设名称 = em.预设名称 = mvuPresetName.value || em.其他预设名称 || em.预设名称 || '';
     }
-    em.应答格式 = '聊天消息';
     em.请求方式 = '依次请求，失败后重试';
     em.请求次数 = 1;
     em.启用自动请求 = true;
@@ -3023,9 +3022,9 @@ async function applyOptimalMvuConfig() {
     em.兼容假流式 = /假流/i.test(mvuModelName.value);
 
     // ── MVU新版：按模型类型自动适配 + 保存方案（共用函数）──
-    // 规则：gemini → 开随机头部 + 聊天消息；deepseek → 关随机头部 + V4兼容 + top_p 0.95；
+    // 规则：gemini → 开随机头部 + 聊天消息；deepseek → 关随机头部 + 保留应答格式和思考设置 + top_p 0.95；
     //       其它非gemini → 关随机头部 + 聊天消息 + top_p 1（不使用格式化输出）
-    const _adp = adaptExtraModelAndSaveProfile(em, true);
+    const _adp = adaptExtraModelAndSaveProfile(em);
     const _isGemini = _adp.isGemini;
     const _isDeepSeek = _adp.isDeepSeek;
 
@@ -3069,21 +3068,24 @@ async function applyOptimalMvuConfig() {
     if (live?.ok && live.overridden) {
       mvuStatus.textContent = '全局最优配置已应用；当前角色卡覆盖了更新方式或自动请求';
       showToast(mvuStatus.textContent);
+      if (_isDeepSeek) mvuStatus.insertAdjacentHTML('beforeend', deepSeekFormatAdvice(em));
       checkConfig();
       return;
     }
     if (live && live.ok) {
       mvuStatus.innerHTML = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><span style="font-size:10px;color:#D4AF37;background:rgba(212,175,55,0.08);padding:2px 8px;border-radius:3px;">额外模型解析</span><span style="font-size:10px;color:#6a8098;">独立模型解析变量</span></div>' +
-        '<div style="display:flex;align-items:center;font-size:11px;color:#8aa0c0;padding:2px 0 2px 4px;border-left:1.5px solid rgba(74,144,226,0.12);margin-bottom:2px;"><span style="flex:1;">' + (_isDeepSeek ? 'DeepSeek · 关随机头部 · V4兼容 · 关闭思考 · top_p 0.95' : (_isGemini ? 'Gemini · 开随机头部 · 聊天消息' : '配置最优')) + '</span><span class="status-dot on" style="display:inline-block;"></span></div>' +
+        '<div style="display:flex;align-items:center;font-size:11px;color:#8aa0c0;padding:2px 0 2px 4px;border-left:1.5px solid rgba(74,144,226,0.12);margin-bottom:2px;"><span style="flex:1;">' + (_isDeepSeek ? 'DeepSeek · 关随机头部 · top_p 0.95' : (_isGemini ? 'Gemini · 开随机头部 · 聊天消息' : '配置最优')) + '</span><span class="status-dot on" style="display:inline-block;"></span></div>' +
         '<div style="display:flex;align-items:center;font-size:11px;color:#8aa0c0;padding:2px 0 2px 4px;border-left:1.5px solid rgba(74,144,226,0.12);margin-bottom:2px;"><span style="flex:1;">方案「' + (em.当前api方案 || '未命名') + '」</span><span class="status-dot on" style="display:inline-block;"></span></div>' +
         '<div style="display:flex;align-items:center;font-size:11px;color:#2ed573;padding:2px 0 2px 4px;border-left:1.5px solid rgba(46,213,115,0.2);margin-bottom:2px;"><span style="flex:1;">已无感应用（未刷新页面）</span><span class="status-dot on" style="display:inline-block;"></span></div>';
-      showToast('MVU最优配置已无感应用' + (_isDeepSeek ? '，DeepSeek已关闭随机头部·V4兼容·关闭思考·top_p 0.95' : (_isGemini ? '，Gemini已开启随机头部' : '')) + '，已保存方案「' + (em.当前api方案 || '未命名') + '」');
+      if (_isDeepSeek) mvuStatus.insertAdjacentHTML('beforeend', deepSeekFormatAdvice(em));
+      showToast('MVU最优配置已无感应用' + (_isDeepSeek ? '，DeepSeek 已保留应答格式和思考设置' : (_isGemini ? '，Gemini已开启随机头部' : '')) + '，已保存方案「' + (em.当前api方案 || '未命名') + '」');
       checkConfig();
     } else {
       mvuStatus.innerHTML = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><span style="font-size:10px;color:#D4AF37;background:rgba(212,175,55,0.08);padding:2px 8px;border-radius:3px;">额外模型解析</span><span style="font-size:10px;color:#6a8098;">独立模型解析变量</span></div>' +
-        '<div style="display:flex;align-items:center;font-size:11px;color:#8aa0c0;padding:2px 0 2px 4px;border-left:1.5px solid rgba(74,144,226,0.12);margin-bottom:2px;"><span style="flex:1;">' + (_isDeepSeek ? 'DeepSeek · 关随机头部 · V4兼容 · 关闭思考 · top_p 0.95' : (_isGemini ? 'Gemini · 开随机头部 · 聊天消息' : '配置最优')) + '</span><span class="status-dot on" style="display:inline-block;"></span></div>' +
+        '<div style="display:flex;align-items:center;font-size:11px;color:#8aa0c0;padding:2px 0 2px 4px;border-left:1.5px solid rgba(74,144,226,0.12);margin-bottom:2px;"><span style="flex:1;">' + (_isDeepSeek ? 'DeepSeek · 关随机头部 · top_p 0.95' : (_isGemini ? 'Gemini · 开随机头部 · 聊天消息' : '配置最优')) + '</span><span class="status-dot on" style="display:inline-block;"></span></div>' +
         '<div style="display:flex;align-items:center;font-size:11px;color:#8aa0c0;padding:2px 0 2px 4px;border-left:1.5px solid rgba(74,144,226,0.12);margin-bottom:2px;"><span style="flex:1;">方案「' + (em.当前api方案 || '未命名') + '」</span><span class="status-dot on" style="display:inline-block;"></span></div>';
-      showToast('MVU最优配置已应用' + (_isDeepSeek ? '，DeepSeek已关闭随机头部·V4兼容·关闭思考·top_p 0.95' : (_isGemini ? '，Gemini已开启随机头部' : '')) + '，已保存方案「' + (em.当前api方案 || '未命名') + '」，2秒后刷新页面...');
+      if (_isDeepSeek) mvuStatus.insertAdjacentHTML('beforeend', deepSeekFormatAdvice(em));
+      showToast('MVU最优配置已应用' + (_isDeepSeek ? '，DeepSeek 已保留应答格式和思考设置' : (_isGemini ? '，Gemini已开启随机头部' : '')) + '，已保存方案「' + (em.当前api方案 || '未命名') + '」，2秒后刷新页面...');
       setTimeout(() => { window.parent.location.reload(); }, 2000);
     }
   } catch (e) {
@@ -3212,10 +3214,10 @@ function normProfileUrl(url) {
 
 // ═══════════════ 按模型名自动适配 + 保存方案（一键最优 / 手动配置共用）═══════════════
 // 规则：gemini → 开随机头部 + 聊天消息 + top_p 1
-//       deepseek → 关随机头部 + 格式化输出(v4兼容) + top_p 0.95
+//       deepseek → 关随机头部 + 保留应答格式和思考设置 + top_p 0.95
 //       其它非gemini → 关随机头部 + 聊天消息 + top_p 1（不使用格式化输出）
 // 方案以「URL + 模型名」为唯一标识：相同则复用更新（含密钥），否则自动新建去重
-function adaptExtraModelAndSaveProfile(em, applyOptimal = false) {
+function adaptExtraModelAndSaveProfile(em) {
   if (!em) return { isGemini: false, isDeepSeek: false };
   const _name = String(em.模型名称 || '').toLowerCase();
   const isGemini = /gemini/.test(_name);
@@ -3230,10 +3232,8 @@ function adaptExtraModelAndSaveProfile(em, applyOptimal = false) {
   } else if (isDeepSeek) {
     em.随机头部 = false;
     em.top_p = 0.95;
-    if (applyOptimal) {
-      em.应答格式 = '格式化输出(v4兼容)';
-      em.关闭thinking = true;
-    }
+    // DeepSeek 保留已有格式及思考开关。首次配置沿用表单默认值。
+    em.应答格式 ||= mvuRespFormat.value || '聊天消息';
   } else {
     em.随机头部 = false;
     em.应答格式 = '聊天消息';
@@ -4896,7 +4896,7 @@ async function applyMvuConfigFromForm() {
     em.top_k = parseInt(mvuTopK.value) || 0;
 
     // ── MVU新版：手动配置也按模型类型自动适配 + 保存方案（共用函数）──
-    // gemini → 开随机头部 + 聊天消息；deepseek → 关随机头部 + V4兼容 + top_p 0.95；
+    // gemini → 开随机头部 + 聊天消息；deepseek → 关随机头部 + 保留应答格式和思考设置 + top_p 0.95；
     // 其它非gemini → 关随机头部 + 聊天消息 + top_p 1（不使用格式化输出）
     adaptExtraModelAndSaveProfile(em);
 
