@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.7.2';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.2';
+const DAOYUAN_VERSION = '1.7.3';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.3';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const p = window.parent || window;
 const ROOT = (() => { try { if (window.top && window.top.document) return window.top; } catch(e) {} return window; })();
@@ -945,6 +945,7 @@ p.document.body.insertAdjacentHTML('beforeend', `
         <button class="bp-switch-btn primary" id="bp-mvu-apply" style="background:#D4AF37 !important;border-color:#D4AF37 !important;">应用配置（刷新页面）</button>
         </div><!-- end bp-mvu-manual-panel -->
         <div id="bp-mvu-status" style="font-size:11px;color:#8aa0c0;margin-top:6px;text-align:left;line-height:1.6;"></div>
+        <div id="bp-mvu-request-advice" hidden style="font-size:11px;color:#d4af37;line-height:1.6;margin-top:4px;"></div>
       </div>
       <div style="text-align:center;padding:12px 16px 14px;border-top:1px solid rgba(74,144,226,0.12);margin-top:4px;">
         <div style="font-size:14px;color:#D4AF37;letter-spacing:0.5px;margin-bottom:4px;">DISCORD · 类脑社区 · 玖神</div>
@@ -1473,13 +1474,30 @@ function fillExtraModelOptions(select, ids) {
   select.replaceChildren(options);
 }
 
+const MVU_RECOMMENDED_MIN_LENGTH = 50;
+const mvuRequestAdvice = p.document.getElementById('bp-mvu-request-advice');
+
+// 只有一键最优写入推荐值。日常检测不改配置，也不把这两项计入异常。
+function refreshMvuRequestAdvice(cfg) {
+  const tips = [];
+  if (cfg?.更新方式 === '额外模型解析') {
+    const em = cfg.额外模型解析配置 || {};
+    if (em.启用自动请求 === false) tips.push('开启自动请求');
+    if (supportsMvuMinRequestLength(em) && Number(em.最小请求字数 ?? 0) !== MVU_RECOMMENDED_MIN_LENGTH) {
+      tips.push('将最小请求字数设为 ' + MVU_RECOMMENDED_MIN_LENGTH + ' 字');
+    }
+  }
+  const text = tips.length ? '建议：' + tips.join('，') + '。可按需调整。' : '';
+  if (mvuRequestAdvice.textContent !== text) mvuRequestAdvice.textContent = text;
+  mvuRequestAdvice.hidden = !text;
+}
+
 function supportsMvuMinRequestLength(settings) {
   // 新版 MVU 同时提供触发标签。旧配置可能已被小助手写入字数字段，不能用它判断支持情况。
   return typeof settings?.触发标签 === 'string';
 }
 
 function isAutoFixableConfigIssue(issue) {
-  if (issue === '自动请求未开启') return true;
   return /四项通知未全开|Gemini应开启随机头部|Gemini应答格式应为聊天消息|DeepSeek应关闭随机头部|DeepSeek top_p|非Gemini应关闭随机头部|随AI条目误开启|输出格式强调未开启|更新方式非最优|提示词模板配置差异/.test(issue);
 }
 
@@ -1490,6 +1508,7 @@ function checkConfig() {
 
     // 1) MVU 调优检测
     const cfg = getMvuCfg();
+    refreshMvuRequestAdvice(cfg);
     if (cfg) {
       const mode = cfg.更新方式;
       const isExtra = mode === '额外模型解析';
@@ -1500,7 +1519,6 @@ function checkConfig() {
       }
       if (isExtra) {
         const em = cfg.额外模型解析配置 || {};
-        if (em.启用自动请求 !== true) issues.push('自动请求未开启');
         if (!em.api地址 || !em.api地址.trim()) issues.push('API地址未填写');
         // MVU新版：按模型类型检测最优配置（模型名不区分大小写）
         // 规则：仅 gemini 系开随机头部；其余（deepseek 及其它）一律关闭
@@ -1948,6 +1966,7 @@ function syncMvuToForm(cfg) {
   refreshMvuAdvancedVisibility();
   mvuRequestMode.value = em.请求方式 || bu.请求方式 || '依次请求，失败后重试';
   mvuRequestCount.value = em.请求次数 ?? bu.请求次数 ?? 1;
+  refreshMvuRequestAdvice(cfg);
   mvuAutoRequest.checked = em.启用自动请求 ?? bu.启用自动请求 ?? true;
   mvuMinRequestLength.disabled = !supportsMvuMinRequestLength(em);
   mvuMinRequestLength.title = mvuMinRequestLength.disabled ? '当前 MVU 版本不支持最小请求字数' : '';
@@ -2266,7 +2285,7 @@ function ewcSyncMvuDom() {
       await Promise.resolve();
     }
     el = doc.querySelector('.mvu-section input[aria-label="最小请求字数"]') || findField('最小请求字数');
-    if (el && em.最小请求字数 !== undefined) setVal(el, em.最小请求字数);
+    if (el && typeof em.触发标签 === 'string' && em.最小请求字数 !== undefined) setVal(el, em.最小请求字数);
 
     // API 地址
     el = findField('API 地址');
@@ -2411,12 +2430,12 @@ async function mvuLiveApply(cfg) {
         return keys.every(function(key) { return expected[key] === undefined || actual?.[key] === expected[key]; });
       }
       if (!st || st.更新方式 !== cfg.更新方式
-        || !matches(emCfg, st.额外模型解析配置, ['模型来源', '模型名称', '破限方案', '启用自动请求'])
+        || !matches(emCfg, st.额外模型解析配置, ['模型来源', '模型名称', '破限方案'])
         || (emCfg.破限方案 === '使用其他预设' && (emCfg.其他预设名称 || emCfg.预设名称) &&
           (st.额外模型解析配置?.其他预设名称 || st.额外模型解析配置?.预设名称) !== (emCfg.其他预设名称 || emCfg.预设名称))) return { ok: false };
       var effective = store.effective_settings || st;
       var overridden = effective.更新方式 !== st.更新方式
-        || !matches(emCfg, effective.额外模型解析配置, ['启用自动请求']);
+        || (cfg.更新方式 === '额外模型解析' && !matches(emCfg, effective.额外模型解析配置, ['启用自动请求']));
       return { ok: true, overridden: overridden };
     } catch (e) { return { ok: false }; }
   })()`, 5000);
@@ -2859,6 +2878,7 @@ async function fetchModelsInDialog() {
 let _mvuSaveTimer = null;
 function onMvuFieldChange() {
   writeMvuConfig();
+  refreshMvuRequestAdvice(getMvuCfg());
   updateBackendCode();
   mvuStatus.textContent = '已修改，待保存...';
   mvuApplyBtn.disabled = true;
@@ -2961,7 +2981,6 @@ function refreshMvuConfigStatus() {
     if (!notifOk) warnRows.push({ label: '四项通知未全开', val: false });
     if (isExtra) {
       if (!hasApi) warnRows.push({ label: 'API地址未填写', val: false });
-      if (em.启用自动请求 !== true) warnRows.push({ label: '自动请求未开启', val: false });
       if (_hasModel && !_rndOk) warnRows.push({ label: '随机头部' + _rndTag, val: false });
       if (_hasModel && !_fmtOk) warnRows.push({ label: '应答格式 应为 聊天消息', val: false });
       if (_hasModel && !_topOk) warnRows.push({ label: 'top_p 应为 0.95', val: false });
@@ -3002,6 +3021,7 @@ async function applyOptimalMvuConfig() {
     cfg.额外模型解析配置 = cfg.额外模型解析配置 || {};
     const em = cfg.额外模型解析配置;
     clearTimeout(_mvuSaveTimer);
+    mvuApplyBtn.disabled = false;
     em.破限方案 = mvuJailbreak.value || em.破限方案 || '使用内置破限';
     if (em.破限方案 === '使用其他预设') {
       em.其他预设名称 = em.预设名称 = mvuPresetName.value || em.其他预设名称 || em.预设名称 || '';
@@ -3009,7 +3029,7 @@ async function applyOptimalMvuConfig() {
     em.请求方式 = '依次请求，失败后重试';
     em.请求次数 = 1;
     em.启用自动请求 = true;
-    if (supportsMvuMinRequestLength(em)) em.最小请求字数 ??= 50;
+    if (supportsMvuMinRequestLength(em)) em.最小请求字数 = MVU_RECOMMENDED_MIN_LENGTH;
     em.最大回复token数 = 65535;
     em.温度 = 1;
     em.频率惩罚 = 0;
@@ -4911,6 +4931,7 @@ async function applyMvuConfigFromForm() {
     const checks = mvuCompatChecks.querySelectorAll('.bp-mvu-compat-check');
     checks.forEach(cb => { cfg.兼容性[cb.dataset.key] = cb.checked; });
     clearTimeout(_mvuSaveTimer);
+    mvuApplyBtn.disabled = false;
     ewcBackupToEwcYH();
 
     await saveSettings();
