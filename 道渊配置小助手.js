@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.7.6';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.6';
+const DAOYUAN_VERSION = '1.7.7';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.7';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const p = window.parent || window;
 const ROOT = (() => { try { if (window.top && window.top.document) return window.top; } catch(e) {} return window; })();
@@ -323,7 +323,7 @@ CSS.textContent = `
     .bp-switch-bubble.dy-pet-launcher .dy-pet-img { animation-duration: 1.2s !important; }
   }
   .bp-switch-panel {
-    position: fixed !important; z-index: 999998;
+    position: fixed !important; z-index: 1000001;
     background: rgba(8,12,20,0.94) !important;
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(74,144,226,0.15) !important;
@@ -362,8 +362,6 @@ CSS.textContent = `
     box-shadow: none !important;
   }
   .bp-switch-body { flex: 1; overflow-y: auto; padding: 14px 16px !important; box-sizing: border-box; min-width: 0; }
-  .bp-switch-close { font-size: 18px; line-height: 1; padding: 2px 8px; min-width: unset; color: #6a8098 !important; background: transparent !important; border: none !important; cursor: pointer; }
-  .bp-switch-close:hover { color: #e74c3c !important; }
   .bp-switch-body::-webkit-scrollbar { width: 4px; }
   .bp-switch-body::-webkit-scrollbar-track { background: transparent; }
   .bp-switch-body::-webkit-scrollbar-thumb { background: rgba(74,144,226,0.12); border-radius: 2px; }
@@ -433,70 +431,67 @@ CSS.textContent = `
   }
   .bp-switch select#bp-wb-select:hover { border-color: rgba(74,144,226,0.45) !important; }
   .bp-switch select#bp-wb-select option { padding: 4px 6px; }
-  .bp-switch-btn {
-    padding: 6px 12px !important; border-radius: 5px !important; cursor: pointer;
-    border: 1px solid #2a3a50 !important; background: rgba(74,144,226,0.05) !important;
-    color: #8aa0c0 !important; font-size: 12px; font-weight: 500; font-family: inherit !important;
-    transition: all 0.18s ease; letter-spacing: 0.2px;
-    text-shadow: none !important; box-shadow: none !important;
-    line-height: 1.4 !important; min-height: auto !important;
+  /* 面板、更新窗口与确认框共用一组按钮样式。 */
+  :is(#bp-switch-panel, #bp-confirm-dialog) :where(.bp-switch-btn, .bp-switch-birth-btn, #dy-update-close, #dy-check-update) {
+    --dy-btn-bg: #101925;
+    --dy-btn-line: #2e4056;
+    --dy-btn-ink: #c1d0e3;
+    box-sizing: border-box !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--dy-btn-line) !important;
+    color: var(--dy-btn-ink) !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: var(--dy-btn-bg) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    font: 500 12px/1.4 'Inter','Microsoft YaHei','PingFang SC',sans-serif !important;
+    letter-spacing: .2px;
+    padding: 7px 9px !important;
+    min-height: 34px !important;
+    text-align: center !important;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color .16s, border-color .16s, color .16s;
   }
-  .bp-switch-btn:hover {
-    background: rgba(74,144,226,0.12) !important; border-color: #4a90e2 !important; color: #d0e0f0 !important;
-    transform: translateY(-1px);
+  :is(#bp-switch-panel, #bp-confirm-dialog) :is(.bp-switch-btn.xs, #dy-update-close) {
+    min-height: 30px !important; padding: 4px 8px !important;
+    font-size: 11.5px !important; white-space: nowrap; width: auto;
   }
-  .bp-switch-btn:active { transform: translateY(0); }
-  .bp-switch-btn.primary {
-    width: 100% !important; display: block !important;
-    background: #D4AF37 !important;
-    border: 1px solid #D4AF37 !important; color: #080c14 !important;
-    margin-top: 6px; padding: 10px !important; font-size: 13px; font-weight: 700 !important;
-    letter-spacing: 0.5px; text-shadow: 0 1px 0 rgba(255,220,120,0.3) !important;
-    box-shadow: 0 2px 10px rgba(212,175,55,0.2), inset 0 1px 0 rgba(255,255,255,0.1) !important;
-    line-height: 1.4 !important; min-height: auto !important;
-    text-align: center !important; border-radius: 6px !important;
+  #bp-switch-panel :is(#bp-switch-close, #dy-update-close) {
+    font-size: 18px !important; width: 30px; padding: 0 !important;
   }
-  .bp-switch-btn.primary:hover {
-    background: #e8c350 !important;
-    border-color: #e8c350 !important; box-shadow: 0 4px 22px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.15) !important;
-    color: #040810 !important;
+  .bp-switch-birth-btns { display: flex; gap: 10px; margin-bottom: 10px; }
+  #bp-switch-panel .bp-switch-birth-btn { flex: 1; min-width: 0; }
+  #bp-switch-panel #bp-mvu-profile-del { --dy-btn-ink: #eba49b; --dy-btn-line: #774742; }
+  #bp-switch-panel #bp-mvu-profile-list + .bp-mvu-row { flex-wrap:wrap; }
+  #bp-switch-panel .bp-switch-birth-btn.active {
+    --dy-btn-bg: #29251c; --dy-btn-line: #a28a4d; --dy-btn-ink: #e8c76d;
+    font-weight: 600 !important;
   }
-  .bp-switch-btn.primary:disabled {
-    opacity: 0.35; cursor: not-allowed; filter: grayscale(30%);
+  :is(#bp-switch-panel, #bp-confirm-dialog) :is(.bp-switch-btn.primary, #dy-check-update) {
+    --dy-btn-bg: #30291a; --dy-btn-line: #ae8d43; --dy-btn-ink: #f2cf76;
+    font-weight: 600 !important;
   }
-  .bp-switch-btn.xs {
-    padding: 4px 10px !important; font-size: 11px; width: auto; border-radius: 5px !important;
-    background: transparent !important; border-color: rgba(74,144,226,0.15) !important;
-    color: #6a8098 !important; font-weight: 500 !important;
-    display: inline-block !important; box-shadow: none !important;
+  #bp-switch-panel :is(#bp-mvu-apply, #dy-check-update) { width: 100%; margin-top: 6px; }
+  :is(#bp-switch-panel, #bp-confirm-dialog) :is(.bp-switch-btn, .bp-switch-birth-btn, #dy-update-close, #dy-check-update):not(:disabled):hover {
+    --dy-btn-bg: #242739; --dy-btn-line: #d4af56; --dy-btn-ink: #ffdf8e;
   }
-  .bp-switch-btn.xs:hover {
-    border-color: #4a90e2 !important; color: #8aa0c0 !important;
-    background: rgba(74,144,226,0.08) !important;
+  :is(#bp-switch-panel, #bp-confirm-dialog) :is(.bp-switch-btn, .bp-switch-birth-btn, #dy-update-close, #dy-check-update):focus-visible {
+    outline: 2px solid #efcf85 !important; outline-offset: 2px;
   }
-  .bp-switch-birth-btns {
-    display: flex; gap: 10px; margin-bottom: 10px;
+  :is(#bp-switch-panel, #bp-confirm-dialog) :is(.bp-switch-btn, .bp-switch-birth-btn, #dy-check-update):disabled {
+    opacity: .5; cursor: not-allowed;
   }
-  .bp-switch-birth-btn {
-    flex: 1; padding: 8px 0 !important; border-radius: 5px !important; cursor: pointer;
-    border: 1px solid rgba(74,144,226,0.1) !important;
-    background: rgba(8,12,20,0.5) !important;
-    color: #6a8098 !important;
-    font-size: 12px; font-weight: 500; font-family: inherit !important;
-    transition: all 0.2s ease; text-align: center !important;
-    letter-spacing: 0.4px;
-    text-shadow: none !important; box-shadow: none !important;
-    line-height: 1.3 !important;
+  #bp-switch-panel :is(#bp-ejs-optimize, #bp-mvu-optimize) {
+    display: block; width: 100%; min-height: 36px !important;
+    padding: 7px 9px !important; font-size: 13px !important; letter-spacing: .5px;
+    margin-top: 5px;
   }
-  .bp-switch-birth-btn:hover {
-    background: rgba(74,144,226,0.06) !important;
-    border-color: rgba(74,144,226,0.25) !important; color: #b0c8e8 !important;
+  #bp-switch-panel #bp-backend-code:not(:empty) {
+    display: flex; align-items: center; gap: 5px;
   }
-  .bp-switch-birth-btn.active {
-    background: rgba(212,175,55,0.12) !important;
-    border-color: rgba(212,175,55,0.35) !important; color: #D4AF37 !important; font-weight: 600;
-    box-shadow: 0 0 10px rgba(212,175,55,0.1) !important;
-  }
+  #bp-switch-panel #bp-backend-code code { flex: 1; min-width: 0; }
+  #bp-switch-panel #bp-backend-code button { flex-shrink: 0; }
   .bp-switch-panel .bp-status-inline {
     display: flex; align-items: center; gap: 6px; font-size: 11px;
   }
@@ -534,30 +529,31 @@ CSS.textContent = `
     .bp-switch-body { padding: 10px 10px !important; }
     .bp-switch-section { padding: 10px !important; margin-bottom: 8px; }
     .bp-switch-section-title { font-size: 10px; margin-bottom: 8px; }
-    .bp-switch-birth-btn { padding: 8px 0 !important; font-size: 12px; }
     .bp-switch-birth-btns { gap: 8px; }
-    .bp-switch-btn.xs { padding: 6px 12px !important; font-size: 12px; }
     .bp-switch-panel .bp-status-inline { font-size: 11px; gap: 6px; }
     .bp-switch-panel .status-dot { width: 8px; height: 8px; }
     .bp-switch-panel select { padding: 7px 28px 7px 10px; font-size: 12px; }
     .bp-config-status { padding: 8px 10px !important; font-size: 12px; margin-bottom: 8px; }
   }
-  /* ── 滚动提示：绝对定位在面板右下角，不占内容空间 ── */
-  .bp-scroll-hint {
-    position: absolute; bottom: 0; right: 6px; z-index: 3;
-    display: flex; align-items: center; justify-content: center;
-    width: 20px; height: 24px; margin: 0; padding: 0;
-    pointer-events: none; user-select: none; -webkit-user-select: none;
-    transition: opacity 0.35s ease;
+  /* 标题栏内的翻页按钮不占用正文高度。 */
+  #bp-switch-panel #bp-scroll-hint {
+    display: grid; place-items: center; flex: 0 0 26px; box-sizing: border-box;
+    width: 26px !important; height: 26px !important; min-width: 0 !important; min-height: 0 !important;
+    padding: 0 !important; margin: 0 !important; border-radius: 50% !important;
+    background: linear-gradient(#3a301c, #201c13) !important;
+    border: 1px solid #99773c !important; color: #ffda7c !important;
+    cursor: pointer; box-shadow: inset 0 1px 0 #ffdc8a1c !important;
   }
-  .bp-scroll-arrow {
-    display: inline-block;    font-size: 14px; line-height: 1;
-    color: rgba(255,255,255,0.5);
-    animation: bp-scroll-pulse 1.5s ease-in-out infinite;
+  #bp-switch-panel #bp-scroll-hint[hidden] { display: none !important; }
+  #bp-switch-panel #bp-scroll-hint:hover { border-color: #ffd372 !important; color: #fff0ba !important; }
+  #bp-switch-panel #bp-scroll-hint:focus-visible { outline: 2px solid #efcf85; outline-offset: 2px; }
+  #bp-scroll-hint svg {
+    width: 18px; height: 18px; fill: none; stroke: currentColor;
+    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
   }
-  @keyframes bp-scroll-pulse {
-    0%, 100% { opacity: 0.15; transform: translateY(0); }
-    50% { opacity: 0.8; transform: translateY(4px); }
+  @media (prefers-reduced-motion: no-preference) {
+    #bp-scroll-hint svg { animation: bp-scroll-nudge 1.3s ease-in-out 2; }
+    @keyframes bp-scroll-nudge { 0%,100% { transform: translateY(-1px); } 50% { transform: translateY(1.5px); } }
   }
 `;
 p.document.head.appendChild(CSS);
@@ -594,7 +590,7 @@ MVU_CSS.textContent = `
   .bp-mvu-profile-card:hover { border-color: #4a90e2 !important; background: rgba(74,144,226,0.08) !important; }
   .bp-mvu-profile-card:active { transform: scale(0.98); }
   .bp-mvu-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 4px; }
-  #bp-mvu-section { padding: 8px 10px !important; }
+  #bp-mvu-section { padding-block: 8px !important; }
   #bp-mvu-section .bp-mvu-subtitle:first-of-type { margin-top: 1px; }
   #bp-mvu-section::-webkit-scrollbar { width: 3px; }
   #bp-mvu-section::-webkit-scrollbar-thumb { background: rgba(74,144,226,0.12); border-radius: 2px; }
@@ -610,11 +606,8 @@ MVU_CSS.textContent = `
   .bp-prompt-card .bp-prompt-copy { flex-shrink:0; margin:0; }
   .bp-prompt-card textarea { display:block; box-sizing:border-box; width:calc(100% - 12px); margin:0 6px 4px; padding:6px; resize:vertical; min-height:92px; border:1px solid #2a3a50; border-radius:4px; background:#080c14; color:#8aa0c0; font:11px/1.55 Consolas,Monaco,'Microsoft YaHei',sans-serif; white-space:pre-wrap; }
   .bp-prompt-hint { padding:0 8px 6px; color:#9bacc2; font-size:10px; line-height:1.4; }
-  #bp-daoyuan-rules-section { border-color: #2a3a50 !important; }
-  #bp-daoyuan-rules-section .bp-prompt-card { border-color: #2a3a50; }
   #bp-daoyuan-rules-section .bp-prompt-card summary { color: #8aa0c0; }
   #bp-daoyuan-rules-section .bp-prompt-card summary:hover { color: #D4AF37; }
-  #bp-daoyuan-rules-section .bp-prompt-copy { color: #D4AF37 !important; border-color: #2a3a50 !important; }
   .bp-config-status.warn { text-align: left; }
   .bp-config-fix-hint { margin-top: 6px; padding-top: 6px; border-top: 1px solid #633b39; color: #D4AF37; font-size: 10.5px; }
   .bp-config-issue-list { margin-top: 4px; color: #c98b86; font-size: 10.5px; line-height: 1.5; }
@@ -632,10 +625,6 @@ MVU_CSS.textContent += `
   #bp-switch-panel .bp-switch-section { background:#0b1019 !important; }
   #bp-switch-panel select { display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; padding:8px; font:12px/1.5 inherit; background:#101520 !important; color:#d0e0f0 !important; border:1px solid #2a3a50 !important; border-radius:6px; color-scheme:dark; }
   #bp-switch-panel select:focus { outline:1px solid #D4AF37; }
-  #bp-switch-panel .bp-switch-btn.primary, #bp-confirm-dialog .bp-switch-btn.primary { background:#D4AF37 !important; border-color:#D4AF37 !important; color:#080c14 !important; -webkit-text-fill-color:#080c14 !important; text-shadow:none !important; box-shadow:none !important; }
-  #bp-switch-panel .bp-switch-btn.primary:hover, #bp-confirm-dialog .bp-switch-btn.primary:hover { background:#e8c350 !important; }
-  #bp-switch-panel .bp-switch-btn.xs, #bp-switch-panel .bp-switch-birth-btn, #bp-confirm-dialog .bp-switch-btn.xs { color:#aebed2 !important; }
-  #bp-switch-panel .bp-switch-birth-btn.active { color:#D4AF37 !important; }
   #bp-switch-panel .bp-mvu-hint, #bp-switch-panel .bp-prompt-hint { color:#9bacc2; }
   #bp-switch-panel .bp-config-status { animation:none; }
   #bp-switch-panel.dy-updating { z-index:1000003 !important; }
@@ -647,7 +636,6 @@ MVU_CSS.textContent += `
   #dy-update-dialog span { display:flex; align-items:center; gap:6px; }
   .dy-update-caption,.dy-update-row { display:flex; justify-content:space-between; align-items:center; min-height:31px; }
   .dy-update-caption { padding:9px 0; margin-bottom:8px; border-bottom:1px solid #283142; color:#dfbd68; font-size:14px; font-weight:600; }
-  #dy-update-close { padding:0; width:28px; height:28px; background:transparent; border:0; font-size:19px; color:#acbdd4; cursor:pointer; margin-right:-6px; }
   .dy-update-row b { color:#d5e2f0; font-size:13px; }
   #dy-update-dialog .dy-update-auto { position:relative; margin:6px 0 12px; padding-top:8px; border-top:1px solid #283142; cursor:pointer; }
   #dy-update-dialog .dy-update-auto span { display:block; }
@@ -658,14 +646,19 @@ MVU_CSS.textContent += `
   #dy-auto-update:checked + i { background:#dbb85a; }
   #dy-auto-update:checked + i:after { transform:translateX(12px); background:#201b12; }
   #dy-auto-update:focus-visible + i { outline:2px solid #e5cc7a; outline-offset:3px; }
-  #dy-check-update { width:100%; min-height:34px; border-radius:6px; border:1px solid #2b415c; background:#152238; color:#d3e0f5; cursor:pointer; font:inherit; }
-  #dy-check-update:disabled { opacity:.7; cursor:wait; }
-  #dy-update-dialog[data-result="latest"] #dy-check-update { color:#87cdb5; border-color:#1a3d36; background:#0c201f; }
   #dy-update-dialog[data-result="latest"] #dy-update-remote { color:#87cdb5; }
-  #dy-update-dialog[data-result="new"] #dy-check-update { color:#f2d483; border-color:#674f22; background:#2b2415; }
   #dy-update-dialog[data-result="new"] #dy-update-remote { color:#f2d483; }
   #dy-update-status:not(:empty) { margin-top:7px; text-align:center; font-size:11px; }
-  @media (max-width:330px) { #bp-switch-panel .bp-switch-header-title { font-size:14px; letter-spacing:0; } }
+  #bp-switch-panel .bp-switch-header-title { display:block; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:354px) {
+    #bp-switch-panel .bp-switch-header-title { font-size:14px; letter-spacing:0; }
+  }
+  @media (max-width:330px) {
+    #bp-switch-panel .bp-switch-header { gap:4px; padding-inline:7px !important; }
+    #bp-switch-panel .bp-switch-header-title { font-size:13px; }
+    #bp-switch-panel .bp-header-actions { gap:3px; }
+    #bp-switch-panel #bp-switch-drag .bp-header-actions button.xs { padding-inline:4px !important; }
+  }
 
   #bp-switch-panel .status-dot { box-shadow:none; }
 `;
@@ -677,13 +670,16 @@ p.document.body.insertAdjacentHTML('beforeend', `
   <div id="bp-switch-panel" class="bp-switch-panel" style="display:none; left: 110px; top: 35vh;">
     <div class="bp-switch-header" id="bp-switch-drag">
       <span class="bp-switch-header-title">道渊配置小助手</span>
+      <button type="button" id="bp-scroll-hint" aria-label="向下翻页" title="向下翻页" aria-controls="bp-switch-body" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 5 5.5 4.5L15.5 5" opacity=".68"/><path d="m4.5 10.5 5.5 4.5 5.5-4.5"/></svg>
+      </button>
       <div class="bp-header-actions">
       <button type="button" class="bp-switch-btn xs" id="dy-update-trigger" aria-haspopup="dialog" aria-controls="dy-update-dialog">更新</button>
       <button class="bp-switch-btn xs" id="bp-switch-refresh" title="刷新">刷新</button>
       <button class="bp-switch-btn xs bp-switch-close" id="bp-switch-close" title="关闭">&times;</button>
       </div>
     </div>
-    <div class="bp-switch-body">
+    <div class="bp-switch-body" id="bp-switch-body">
       <div class="bp-config-status" id="bp-config-status">配置运行正常</div>
       <div id="bp-backend-code" style="text-align:center;margin-bottom:10px;font-size:10px;color:#6a5a42;line-height:1.6;word-break:break-all;"></div>
       <div class="bp-switch-section">
@@ -707,43 +703,6 @@ p.document.body.insertAdjacentHTML('beforeend', `
           <button class="bp-switch-birth-btn" data-mode="xml">XML</button>
         </div>
         <div id="bp-mode-status" style="font-size:11px;color:#8aa0c0;margin-top:8px;text-align:center;line-height:1.6;"></div>
-      </div>
-      <div class="bp-switch-section" id="bp-daoyuan-rules-section">
-        <div class="bp-switch-section-title">道渊剧情规则</div>
-        <div style="margin:4px 0;font-size:12px;">困难模式加强</div>
-        <div class="bp-switch-birth-btns" role="group" aria-label="困难模式加强">
-          <button type="button" class="bp-switch-birth-btn active" data-hard-mode="off" aria-pressed="true" disabled>关闭</button>
-          <button type="button" class="bp-switch-birth-btn" data-hard-mode="on" aria-pressed="false" disabled>开启</button>
-        </div>
-        <div id="bp-hard-mode-status" aria-live="polite" style="font-size:10.5px;color:#9bacc2;margin:0 0 8px;"></div>
-        <div style="margin:4px 0;font-size:12px;">天道战斗审查</div>
-        <div class="bp-switch-birth-btns" role="group" aria-label="天道战斗审查" id="bp-combat-audit-buttons">
-          <button type="button" class="bp-switch-birth-btn" data-audit="off" aria-pressed="false" disabled>关闭</button>
-          <button type="button" class="bp-switch-birth-btn" data-audit="on" aria-pressed="false" disabled>开启</button>
-        </div>
-        <div id="bp-combat-audit-status" aria-live="polite" style="font-size:10.5px;color:#e7a07a;margin-bottom:8px;" hidden></div>
-        <div style="margin:4px 0;font-size:12px;">合理性审查</div>
-        <div class="bp-switch-birth-btns" role="group" aria-label="合理性审查" id="bp-reason-audit-buttons">
-          <button type="button" class="bp-switch-birth-btn" data-audit="off" aria-pressed="false" disabled>关闭</button>
-          <button type="button" class="bp-switch-birth-btn" data-audit="on" aria-pressed="false" disabled>开启</button>
-        </div>
-        <div id="bp-reason-audit-status" aria-live="polite" style="font-size:10.5px;color:#e7a07a;margin-bottom:8px;" hidden></div>
-        <div style="font-size:10.5px;color:#9bacc2;line-height:1.5;margin-bottom:6px;">下方内容请按需复制到对应位置。</div>
-        <details class="bp-prompt-card">
-          <summary><span>文风与叙事规范</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-writing-style">复制文风</button></summary>
-          <textarea id="bp-writing-style-text" readonly rows="7" spellcheck="false"></textarea>
-          <div class="bp-prompt-hint">请手动放入预设内「文风」中</div>
-        </details>
-        <details class="bp-prompt-card">
-          <summary><span>行动选项</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-action-options">复制选项规则</button></summary>
-          <textarea id="bp-action-options-text" readonly rows="7" spellcheck="false"></textarea>
-          <div class="bp-prompt-hint">请手动放入预设内「行动选项」中</div>
-        </details>
-        <details class="bp-prompt-card">
-          <summary><span>瑟瑟加强</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-adult-style">复制</button></summary>
-          <textarea id="bp-adult-style-text" readonly rows="7" spellcheck="false"></textarea>
-          <div class="bp-prompt-hint">请复制到卡面的角色描述中</div>
-        </details>
       </div>
       <div class="bp-switch-section">
         <div class="bp-switch-section-title">提示词模板</div>
@@ -785,12 +744,12 @@ p.document.body.insertAdjacentHTML('beforeend', `
           <div class="bp-mvu-row" style="justify-content:flex-end;flex-wrap:wrap;gap:4px;margin-bottom:2px;">
             <button class="bp-switch-btn xs" id="bp-mvu-profile-save" style="flex-shrink:0;flex:1;min-width:70px;">保存方案</button>
             <button class="bp-switch-btn xs" id="bp-mvu-profile-saveas" style="flex-shrink:0;flex:1;min-width:82px;">另存为新方案</button>
-            <button class="bp-switch-btn xs" id="bp-mvu-profile-del" style="flex-shrink:0;flex:1;min-width:70px;border-color:rgba(231,76,60,0.2)!important;color:#a85868!important;">删除方案</button>
+            <button class="bp-switch-btn xs" id="bp-mvu-profile-del" style="flex-shrink:0;flex:1;min-width:70px;">删除方案</button>
           </div>
           <div class="bp-mvu-row" id="bp-mvu-profile-name-row" style="display:none;">
             <label class="bp-mvu-label wide">新方案名</label>
             <input class="bp-mvu-input" id="bp-mvu-profile-new-name" placeholder="输入方案名称">
-            <button class="bp-switch-btn xs" id="bp-mvu-profile-name-ok" style="flex-shrink:0;color:#D4AF37!important;border-color:rgba(212,175,55,0.25)!important;">确定</button>
+            <button class="bp-switch-btn xs" id="bp-mvu-profile-name-ok" style="flex-shrink:0;">确定</button>
           </div>
         </div>
         <!-- 模型连接（默认展开） -->
@@ -942,10 +901,47 @@ p.document.body.insertAdjacentHTML('beforeend', `
           <div id="bp-mvu-compat-checks"></div>
         </div>
         <!-- 操作 -->
-        <button class="bp-switch-btn primary" id="bp-mvu-apply" style="background:#D4AF37 !important;border-color:#D4AF37 !important;">应用配置（刷新页面）</button>
+        <button class="bp-switch-btn primary" id="bp-mvu-apply">应用配置（刷新页面）</button>
         </div><!-- end bp-mvu-manual-panel -->
         <div id="bp-mvu-status" style="font-size:11px;color:#8aa0c0;margin-top:6px;text-align:left;line-height:1.6;"></div>
         <div id="bp-mvu-request-advice" hidden style="font-size:11px;color:#d4af37;line-height:1.6;margin-top:4px;"></div>
+      </div>
+      <div class="bp-switch-section" id="bp-daoyuan-rules-section">
+        <div class="bp-switch-section-title">道渊剧情规则</div>
+        <div style="margin:4px 0;font-size:12px;">困难模式加强</div>
+        <div class="bp-switch-birth-btns" role="group" aria-label="困难模式加强">
+          <button type="button" class="bp-switch-birth-btn active" data-hard-mode="off" aria-pressed="true" disabled>关闭</button>
+          <button type="button" class="bp-switch-birth-btn" data-hard-mode="on" aria-pressed="false" disabled>开启</button>
+        </div>
+        <div id="bp-hard-mode-status" aria-live="polite" style="font-size:10.5px;color:#9bacc2;margin:0 0 8px;"></div>
+        <div style="margin:4px 0;font-size:12px;">天道战斗审查</div>
+        <div class="bp-switch-birth-btns" role="group" aria-label="天道战斗审查" id="bp-combat-audit-buttons">
+          <button type="button" class="bp-switch-birth-btn" data-audit="off" aria-pressed="false" disabled>关闭</button>
+          <button type="button" class="bp-switch-birth-btn" data-audit="on" aria-pressed="false" disabled>开启</button>
+        </div>
+        <div id="bp-combat-audit-status" aria-live="polite" style="font-size:10.5px;color:#e7a07a;margin-bottom:8px;" hidden></div>
+        <div style="margin:4px 0;font-size:12px;">合理性审查</div>
+        <div class="bp-switch-birth-btns" role="group" aria-label="合理性审查" id="bp-reason-audit-buttons">
+          <button type="button" class="bp-switch-birth-btn" data-audit="off" aria-pressed="false" disabled>关闭</button>
+          <button type="button" class="bp-switch-birth-btn" data-audit="on" aria-pressed="false" disabled>开启</button>
+        </div>
+        <div id="bp-reason-audit-status" aria-live="polite" style="font-size:10.5px;color:#e7a07a;margin-bottom:8px;" hidden></div>
+        <div style="font-size:10.5px;color:#9bacc2;line-height:1.5;margin-bottom:6px;">下方内容请按需复制到对应位置。</div>
+        <details class="bp-prompt-card">
+          <summary><span>文风与叙事规范</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-writing-style">复制文风</button></summary>
+          <textarea id="bp-writing-style-text" readonly rows="7" spellcheck="false"></textarea>
+          <div class="bp-prompt-hint">请手动放入预设内「文风」中</div>
+        </details>
+        <details class="bp-prompt-card">
+          <summary><span>行动选项</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-action-options">复制选项规则</button></summary>
+          <textarea id="bp-action-options-text" readonly rows="7" spellcheck="false"></textarea>
+          <div class="bp-prompt-hint">请手动放入预设内「行动选项」中</div>
+        </details>
+        <details class="bp-prompt-card">
+          <summary><span>瑟瑟加强</span><button type="button" class="bp-switch-btn xs bp-prompt-copy" id="bp-copy-adult-style">复制</button></summary>
+          <textarea id="bp-adult-style-text" readonly rows="7" spellcheck="false"></textarea>
+          <div class="bp-prompt-hint">请复制到卡面的角色描述中</div>
+        </details>
       </div>
       <div style="text-align:center;padding:12px 16px 14px;border-top:1px solid rgba(74,144,226,0.12);margin-top:4px;">
         <div style="font-size:14px;color:#D4AF37;letter-spacing:0.5px;margin-bottom:4px;">DISCORD · 类脑社区 · 玖神</div>
@@ -965,12 +961,10 @@ p.document.body.insertAdjacentHTML('beforeend', `
         <label class="dy-update-row dy-update-auto"><span>自动更新<small id="dy-update-hint"></small></span>
           <input type="checkbox" id="dy-auto-update" role="switch" aria-label="自动更新" disabled><i aria-hidden="true"></i>
         </label>
-        <button type="button" id="dy-check-update" data-release="${DAOYUAN_RELEASE_MARKER}" disabled>检查更新</button>
+        <button type="button" id="dy-check-update" data-release="${DAOYUAN_RELEASE_MARKER}" disabled>检查并更新</button>
         <div id="dy-update-status" role="status"></div>
       </div>
     </div>
-
-    <div class="bp-scroll-hint" id="bp-scroll-hint"><span class="bp-scroll-arrow">▼</span></div>
   </div>
 `);
 
@@ -1094,16 +1088,32 @@ const scrollBody = panel.querySelector('.bp-switch-body');
 const scrollHint = p.document.getElementById('bp-scroll-hint');
 if (scrollBody && scrollHint) {
   const updateScrollHint = () => {
-    const nearBottom = scrollBody.scrollHeight - scrollBody.scrollTop - scrollBody.clientHeight < 30;
-    scrollHint.style.opacity = nearBottom ? '0' : '';
-    scrollHint.style.pointerEvents = nearBottom ? 'none' : '';
-    const needsScroll = scrollBody.scrollHeight > scrollBody.clientHeight + 5;
-    scrollHint.style.display = needsScroll ? '' : 'none';
+    const remaining = scrollBody.scrollHeight - scrollBody.clientHeight - scrollBody.scrollTop;
+    const hide = !scrollBody.clientHeight || remaining <= 2;
+    if (scrollHint.hidden !== hide) scrollHint.hidden = hide;
   };
-  scrollBody.addEventListener('scroll', updateScrollHint);
-  // 初始检测 + 面板显示时重新检测
+  scrollHint.addEventListener('click', () => {
+    scrollBody.scrollBy({
+      top: Math.max(1, Math.floor(scrollBody.clientHeight * 0.8)),
+      behavior: p.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  });
+  scrollBody.addEventListener('scroll', updateScrollHint, { passive: true });
+  if (p.ResizeObserver) {
+    const sizes = new p.ResizeObserver(updateScrollHint);
+    sizes.observe(scrollBody);
+    for (const child of scrollBody.children) sizes.observe(child);
+    cleaners.push(() => sizes.disconnect());
+  } else {
+    const changes = new p.MutationObserver(updateScrollHint);
+    changes.observe(panel, { attributes: true, attributeFilter: ['style'] });
+    changes.observe(scrollBody, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ['style','hidden','open'],
+    });
+    p.addEventListener('resize', updateScrollHint, { signal: helperLifetime.signal });
+    cleaners.push(() => changes.disconnect());
+  }
   updateScrollHint();
-  new MutationObserver(() => { updateScrollHint(); }).observe(panel, { attributes: true, attributeFilter: ['style'] });
 }
 const mvuMaxTokens = p.document.getElementById('bp-mvu-max-tokens');
 const mvuTemperature = p.document.getElementById('bp-mvu-temperature');
@@ -1577,7 +1587,7 @@ function checkConfig() {
       configStatus.innerHTML =
         '<div style="font-size:13px;font-weight:700;color:#ff9b8f;">⚠ 配置异常</div>' +
         '<div class="bp-config-issue-list">' + issues.map(s => '· ' + s).join('<br>') + '</div>' +
-        (autoFixable ? '<div class="bp-config-fix-hint">检测到可自动修复项目，请下滑点击对应的「一键最优配置」</div>' : '');
+        (autoFixable ? '<div class="bp-config-fix-hint">检测到可自动修复项目，请点击下方对应的「一键最优配置」</div>' : '');
       configStatus.classList.add('warn');
       bubble.classList.add('warn');
       if (!petSpeechActive()) {
@@ -3543,7 +3553,7 @@ bubble.addEventListener('click', (e) => {
       if (top < 10) top = 10;
       panel.style.left = left + 'px';
       panel.style.top = top + 'px';
-      panel.style.display = 'flex';
+      keepPanelInViewport();
       checkConfig(); refreshMvuSectionVisibility(); refreshMvuConfigStatus(); refreshWorldbookList(); checkEjsTemplate();
     }
   }, pressTimeRemaining);
@@ -3731,7 +3741,7 @@ let dragPanel = false, pSX, pSY, pOL, pOT;
 function onPanelStart(e) {
   if (dragPanel) return;
   if (e.type === 'mousedown' && e.button !== 0) return;
-  if (e.target.tagName === 'BUTTON') return;
+  if (e.target.closest('button')) return;
   var pt = getXY(e);
   dragPanel = true; pSX = pt.x; pSY = pt.y;
   var rect = panel.getBoundingClientRect();
@@ -4294,7 +4304,7 @@ function setupUpdates() {
   }
   const period = 600000;
   let next = Date.now() + (release.sha || release.failed ? period : 3500);
-  let job = null, candidate = null, retry, generating = false;
+  let job = null, retry, generating = false;
   const ctx = dyContext();
   const emitter = ctx.eventSource;
   if (emitter?.on && emitter.removeListener) {
@@ -4319,16 +4329,12 @@ function setupUpdates() {
       !dragBubble && !dragPanel && !hardModeWrites.size && !auditWrites.size &&
       !mvuApplyBtn.disabled && bpConfirmOverlay.style.display === 'none' && !isCreationActive();
   }
-  function reset() {
+  function cancel() {
     clearTimeout(retry);
-    job?.abort();
+    job?.controller.abort();
     job = null;
     button.disabled = false;
-    button.textContent = candidate ? '更新至 v' + candidate.version : dialog.dataset.result === 'latest' ? '重新检查' : '检查更新';
-  }
-  function cancel() {
-    candidate = null;
-    reset();
+    button.textContent = dialog.dataset.result === 'latest' ? '重新检查' : '检查并更新';
   }
   cleaners.push(cancel);
   async function read(url, task, json = false) {
@@ -4375,25 +4381,32 @@ function setupUpdates() {
       return mod;
     } finally { URL.revokeObjectURL(url); }
   }
-  // 交接前再核对角色和会话。旧模块仍可重新挂载，无须重新下载。
-  async function apply(task, mod, item, manual) {
-    if (job !== task) return;
+  // 自动更新避开操作和生成。手动点击可以接管进行中的检查或直接安装已预载的模块。
+  async function apply(task) {
+    if (job !== task || !task.ready) return;
     if (!active()) { cancel(); return; }
-    if (!idle() || p.document.hidden || (!manual && panel.style.display !== 'none')) {
-      tell(manual ? '新版已就绪，等待本轮操作结束。' : '新版已就绪，收起面板并等本轮结束后更新。');
-      retry = setTimeout(() => {
-        apply(task, mod, item, manual).catch(() => {
-          if (job === task) { cancel(); tell('更新已取消，请稍后重试。', true); }
-        });
-      }, 1200);
+    clearTimeout(retry);
+    const { mod, sha, version } = task.ready;
+    if (!task.manual && (panel.style.display !== 'none' || p.document.hidden || !idle())) {
+      button.disabled = false;
+      button.textContent = '立即更新至 v' + version;
+      tell('');
+      retry = setTimeout(() => apply(task).catch(e => fail(task, e)), 1200);
       return;
     }
-    const view = { updateOpen:!mask.hidden, worldbook:wbSelect.value, display:bubble.style.display, panel:panel.style.display, left:panel.style.left, top:panel.style.top };
+    button.disabled = true;
+    button.textContent = '正在更新…';
+    const view = {
+      updateOpen:!mask.hidden, worldbook:wbSelect.value, display:bubble.style.display,
+      panel:panel.style.display, left:panel.style.left, top:panel.style.top, scrollTop:body.scrollTop,
+      manualOpen:mvuManualPanel.style.display !== 'none', advOpen:mvuAdvPanel.style.display !== 'none',
+      openPrompts:Array.from(body.querySelectorAll('.bp-prompt-card[open] textarea'), el => el.id),
+    };
     const options = { branch, owner, view };
     dispose();
     try {
-      const installed = await mod.activate({ ...options, sha:item.sha });
-      if (installed?.version !== item.version) {
+      const installed = await mod.activate({ ...options, sha });
+      if (installed?.version !== version) {
         installed?.dispose?.();
         throw Error('启动版本不符');
       }
@@ -4403,71 +4416,78 @@ function setupUpdates() {
       await activateDaoyuan({ ...options, failed:true });
     }
   }
+  function fail(task, e) {
+    if (job !== task) return;
+    cancel();
+    if (!active()) return;
+    showRemote('获取失败');
+    tell(/HTTP (403|429)/.test(e?.message) ? 'GitHub 拒绝访问或限流，请稍后重试。' :
+      '更新失败，继续使用当前版本。' + (e?.name === 'AbortError' ? '连接超时。' : ''), true);
+  }
   async function check(manual, restore = false) {
-    if (job || !active()) return;
-    const task = job = new AbortController();
+    if (!active()) return;
+    if (job) {
+      if (!manual || job.manual) return;
+      const current = job;
+      current.manual = true;
+      button.disabled = true;
+      button.textContent = '正在更新…';
+      if (current.ready) await apply(current).catch(e => fail(current, e));
+      return;
+    }
+    const task = job = { controller:new AbortController(), manual, ready:null };
     const live = () => job === task && active();
     next = Date.now() + period;
-    button.disabled = true;
-    button.textContent = '检查中…';
-    if (!candidate) showRemote('正在获取…');
-    let waiting = false;
+    button.disabled = manual;
+    button.textContent = manual ? '检查中…' : '立即检查并更新';
+    showRemote('正在获取…');
     try {
-      let item = manual ? candidate : null;
-      candidate = null;
-      if (!item) {
-        let sha = prefs.sha;
-        if (!restore) {
-          tell('正在查询 GitHub · ' + branch);
-          const ref = await read('https://api.github.com/repos/NLKASHEI/114514/git/ref/heads/' + branch +
-            '?daoyuan=' + Date.now(), task, true);
-          if (!live()) return;
-          sha = ref?.object?.sha;
-          if (ref?.ref !== 'refs/heads/' + branch || ref.object?.type !== 'commit' || !validSha(sha)) {
-            throw Error('GitHub 提交无效');
-          }
-          if (sha === prefs.sha && prefs.version === DAOYUAN_VERSION) {
-            showRemote('v' + DAOYUAN_VERSION + ' · 已是最新', 'latest');
-            tell(''); return;
-          }
-        }
-        if (!validSha(sha)) throw Error('无效提交');
-        tell(restore ? '正在恢复已安装版本…' : '正在核对版本…');
-        item = await download(sha, task);
+      let sha = prefs.sha;
+      if (!restore) {
+        tell('正在查询 GitHub · ' + branch);
+        const ref = await read('https://api.github.com/repos/NLKASHEI/114514/git/ref/heads/' + branch +
+          '?daoyuan=' + Date.now(), task.controller, true);
         if (!live()) return;
-        if (restore && prefs.version !== item.version) throw Error('版本不符');
-        const diff = compare(item.version);
-        if (diff > 0) showRemote('v' + item.version + ' · 可更新', 'new');
-        else if (!diff) showRemote('v' + item.version + ' · 已是最新', 'latest');
-        else showRemote('v' + item.version);
-        if (diff <= 0) {
-          tell(diff ? '当前版本较新，继续使用。' : '');
-          if (!diff) { prefs.sha = sha; prefs.version = DAOYUAN_VERSION; save(); }
-          return;
+        sha = ref?.object?.sha;
+        if (ref?.ref !== 'refs/heads/' + branch || ref.object?.type !== 'commit' || !validSha(sha)) {
+          throw Error('GitHub 提交无效');
         }
-        if (manual) {
-          candidate = item;
-          tell('');
-          return;
+        if (sha === prefs.sha && prefs.version === DAOYUAN_VERSION) {
+          showRemote('v' + DAOYUAN_VERSION + ' · 已是最新', 'latest');
+          tell(''); return;
         }
       }
-      button.textContent = '准备更新';
+      if (!validSha(sha)) throw Error('无效提交');
+      tell(restore ? '正在恢复已安装版本…' : '正在核对版本…');
+      const item = await download(sha, task.controller);
+      if (!live()) return;
+      if (restore && prefs.version !== item.version) throw Error('版本不符');
+      const diff = compare(item.version);
+      if (diff <= 0) {
+        showRemote('v' + item.version + (diff ? '' : ' · 已是最新'), diff ? '' : 'latest');
+        tell(diff ? '当前版本较新，继续使用。' : '');
+        if (!diff) { prefs.sha = sha; prefs.version = DAOYUAN_VERSION; save(); }
+        return;
+      }
+      showRemote('v' + item.version + ' · 可更新', 'new');
+      tell('');
+      button.textContent = task.manual ? '正在更新…' : '立即更新至 v' + item.version;
       const mod = await stage(item);
       if (!live()) return;
-      button.textContent = '等待更新';
-      waiting = true;
-      await apply(task, mod, item, manual);
+      task.ready = { mod, sha, version:item.version };
+      await apply(task);
     } catch (e) {
-      waiting = false;
-      if (live()) showRemote('获取失败');
-      if (live()) tell(/HTTP (403|429)/.test(e.message) ? 'GitHub 拒绝访问或限流，请稍后重试。' :
-        '更新失败，继续使用当前版本。' + (e.name === 'AbortError' ? '连接超时。' : ''), true);
-      if (restore) next = Date.now() + 30000;
+      if (restore && live()) next = Date.now() + 30000;
+      fail(task, e);
     } finally {
-      if (job === task && !waiting) reset();
+      if (job === task && !task.ready) cancel();
     }
   }
-  button.onclick = () => check(true);
+  button.onclick = event => {
+    // 预载完成时会同步换掉整个面板，别让这次点击被新实例当成外部点击。
+    event.stopPropagation();
+    void check(true);
+  };
   auto.onchange = () => {
     cancel();
     syncHint();
@@ -4481,14 +4501,14 @@ function setupUpdates() {
     prefs.sha = undefined; prefs.version = undefined; save();
   } else if (release.sha) {
     prefs.sha = release.sha; prefs.version = DAOYUAN_VERSION;
-    showRemote('v' + DAOYUAN_VERSION);
-    tell('已更新至 v' + DAOYUAN_VERSION + '。');
+    showRemote('v' + DAOYUAN_VERSION + ' · 已更新', 'latest');
+    button.textContent = '重新检查';
     save();
   } else if (validSha(prefs.sha) && validVersion(prefs.version) && compare(prefs.version) > 0) {
     void check(false, true);
   }
   function poll() {
-    if (auto.checked && !candidate && Date.now() >= next && !p.document.hidden) void check(false);
+    if (auto.checked && !job && Date.now() >= next && !p.document.hidden) void check(false);
   }
   const first = setTimeout(poll, 3600);
   const timer = setInterval(poll, 30000);
@@ -5090,6 +5110,16 @@ if (helperLifetime.signal.aborted) return;
 await refreshWorldbookList();
 if (helperLifetime.signal.aborted) return;
 checkEjsTemplate();
+if (release.view) {
+  const view = release.view;
+  if (view.manualOpen) { mvuManualPanel.style.display = ''; mvuManualArrow.classList.add('open'); }
+  if (view.advOpen) { mvuAdvPanel.style.display = ''; mvuAdvArrow.classList.add('open'); }
+  for (const prompt of panel.querySelectorAll('.bp-prompt-card')) {
+    if (view.openPrompts?.includes(prompt.querySelector('textarea')?.id)) prompt.open = true;
+  }
+  keepPanelInViewport();
+  if (scrollBody && view.scrollTop) scrollBody.scrollTop = view.scrollTop;
+}
 setupUpdates();
 }
 
