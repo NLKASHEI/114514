@@ -3,8 +3,8 @@
 //   await import('https://cdn.jsdelivr.net/gh/NLKASHEI/114514@main/道渊配置小助手.min.js?t=' + Date.now())
 // ═══════════════════════════════════════════════════════════
 
-const DAOYUAN_VERSION = '1.7.7';
-const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.7';
+const DAOYUAN_VERSION = '1.7.8';
+const DAOYUAN_RELEASE_MARKER = 'DAOYUAN_RELEASE:1.7.8';
 const EXTRA_MODEL_RECOMMENDATION = 'Gemini 3.8F / Doubao Seed 2.1 Lite / GLM 5.3F';
 const p = window.parent || window;
 const ROOT = (() => { try { if (window.top && window.top.document) return window.top; } catch(e) {} return window; })();
@@ -238,7 +238,7 @@ CSS.textContent = `
   .bp-switch-bubble.dy-pet-launcher:active {
     position: fixed !important; width: 66px; height: 88px;
     background: transparent !important; border: none !important; border-radius: 16px !important;
-    z-index: 1000000; cursor: grab; display: flex; align-items: center;
+    z-index: 1000002; cursor: grab; display: flex; align-items: center;
     justify-content: center; touch-action: none; overflow: visible;
     box-shadow: none !important; outline: none !important;
     transition: left 0.3s cubic-bezier(0.18,0.89,0.32,1.28), top 0.3s cubic-bezier(0.18,0.89,0.32,1.28), transform 0.3s cubic-bezier(0.18,0.89,0.32,1.28), filter 0.18s ease;
